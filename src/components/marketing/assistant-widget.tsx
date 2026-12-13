@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Bot, X, Send, Loader2, Phone } from "lucide-react";
 import { LineIcon, WhatsAppIcon } from "@/components/marketing/brand-icons";
@@ -75,6 +75,7 @@ export function AssistantWidget() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([{ role: "assistant", content: t.greeting }]);
   const [input, setInput] = useState("");
+  const inputId = useId();
   const [loading, setLoading] = useState(false);
   const [rateLimited, setRateLimited] = useState(false);
   const [launcherVisible, setLauncherVisible] = useState(false);
@@ -178,24 +179,29 @@ export function AssistantWidget() {
 
           <form
             onSubmit={(e) => { e.preventDefault(); send(input); }}
-            className="flex items-center gap-2 border-t border-border/60 p-2.5"
+            className="border-t border-border/60 p-2.5"
           >
+            <label htmlFor={inputId} className="mb-1.5 block text-xs font-medium">{t.inputAria}</label>
+            <div className="flex items-center gap-2">
             <input
+              id={inputId}
+              autoComplete="off"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               maxLength={2000}
               placeholder={t.placeholder}
               aria-label={t.inputAria}
-              className="min-w-0 flex-1 rounded-lg border border-border bg-background/60 px-3 py-2 text-sm outline-none focus:border-primary/60"
+              className="min-h-11 min-w-0 flex-1 rounded-lg border border-border bg-background/60 px-3 py-2 text-base outline-none focus:border-primary/60"
             />
             <button
               type="submit"
               disabled={loading || !input.trim()}
               aria-label={t.sendAria}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             </button>
+            </div>
           </form>
 
           <div className="flex items-center gap-2 border-t border-border/60 bg-background/40 px-2.5 py-2">

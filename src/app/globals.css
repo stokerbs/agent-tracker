@@ -477,3 +477,26 @@ html.capacitor-native :not(input):not(textarea):not([contenteditable="true"]) {
 .gm-style .gm-style-iw button.gm-ui-hover-effect > span {
   background-color: hsl(213 35% 80%) !important;
 }
+
+/* Public marketing accessibility; deliberately scoped away from the operations app. */
+.theme-detective :is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 3px;
+}
+.theme-detective header nav button,
+.theme-detective footer nav a {
+  min-height: 44px;
+}
+.theme-detective footer nav a {
+  display: inline-flex;
+  align-items: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-detective *,
+  .theme-detective *::before,
+  .theme-detective *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

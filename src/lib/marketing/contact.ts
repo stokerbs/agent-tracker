@@ -21,7 +21,7 @@ export const CONTACT = {
   phoneE164: "+66968461406",
   phoneDisplay: "096 846 1406",
   phoneTel: "tel:+66968461406",
-  whatsappUrl: "https://api.whatsapp.com/send?phone=+66968461406",
+  whatsappUrl: "https://api.whatsapp.com/send?phone=66968461406",
   email: "detectivepluse@gmail.com",
   mailto: "mailto:detectivepluse@gmail.com",
   facebookUrl: "https://www.facebook.com/Detectivepluse.th",

@@ -1,3 +1,4 @@
+import { CustomerJourneys, ServiceAreas } from "@/components/marketing/customer-journeys";
 /* eslint-disable @next/next/no-img-element -- the WeChat QR stays a plain <img> to preserve scannability; other images use next/image */
 import Link from "next/link";
 import Image from "next/image";
@@ -95,6 +96,8 @@ export function MarketingHome() {
         scrollLabel="เลื่อนลงเพื่อดูสำนวน"
       />
 
+      <CustomerJourneys lang="th" />
+
       {/* Credibility stats */}
       <StatBand
         eyebrow="Track Record · สถิติการทำงาน"
@@ -186,7 +189,7 @@ export function MarketingHome() {
             </li>
           ))}
         </ol>
-        <p className="mt-8 text-center font-mono text-[11px] uppercase tracking-wider text-muted-foreground">* หากยกเลิกโดยผู้ว่าจ้าง จะไม่คืนเงินมัดจำ</p>
+        <p className="mt-8 text-center font-mono text-[11px] uppercase tracking-wider text-muted-foreground">* หากผู้ว่าจ้างยกเลิกหลังเริ่มงาน จะไม่คืนเงินมัดจำ</p>
       </section>
 
       {/* Reviews — verified on Fastwork */}
@@ -233,6 +236,8 @@ export function MarketingHome() {
           </div>
         </div>
       </section>
+
+      <ServiceAreas lang="th" />
 
       {/* Articles — field notes */}
       {articles.length > 0 && (

@@ -16,6 +16,7 @@ export const metadata: Metadata = {
     title: "文章与指南",
     description: "关于泰国私家侦探的文章与指南。",
     siteName: "Detective Pulse",
+    images: [{ url: "https://detectivepulse.com/api/og", width: 1200, height: 630 }],
   },
 };
 

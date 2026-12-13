@@ -1,5 +1,5 @@
 import type { ZhPage } from "./types";
-import { FACTS, officeAnswer } from "@/lib/marketing/facts";
+import { FACTS, officeAnswer, receiptNote } from "@/lib/marketing/facts";
 
 /**
  * Service + info pages for the Chinese market site (/zh/<slug>). Copy is
@@ -58,7 +58,8 @@ export const ZH_SERVICE_PAGES: ZhPage[] = [
     ],
     related: ["relationship-investigation", "business-due-diligence", "find-person-thailand", "how-it-works"],
     primaryCta: "wechat",
-    // No en: /en/private-investigator is a consolidation-redirect source (→ /en).
+    // The supporting English guide remains a self-canonical, published page.
+    en: "private-investigator",
     th: "private-investigator",
   },
 
@@ -423,7 +424,7 @@ export const ZH_SERVICE_PAGES: ZhPage[] = [
     ],
     faq: [
       { q: "如果调查中途发现无法继续怎么办？", a: "我们会立即告知原因并与您商量：调整范围、暂停或结束。已完成部分的费用按实际工作结算。" },
-      { q: "可以取消吗？", a: "报价确认并付款后，调查即进入排期。客户取消的，首期款不予退还；具体以服务协议为准。" },
+      { q: "可以取消吗？", a: "报价确认并付款后，调查即进入排期。如客户在工作开始后取消委托，首期款不予退还；具体以服务协议为准。" },
     ],
     related: ["pricing", "about", "contact"],
     primaryCta: "wechat",
@@ -452,7 +453,7 @@ export const ZH_SERVICE_PAGES: ZhPage[] = [
       {
         heading: "付款安排",
         body: [],
-        bullets: ["确认报价后支付首期款 50%", "尾款在交付报告前支付", "支持的付款方式请在咨询时确认", "客户取消的，首期款不予退还"],
+        bullets: ["确认报价后支付首期款 50%", "尾款在交付报告前支付", "支持的付款方式请在咨询时确认", "如客户在工作开始后取消委托，首期款不予退还"],
       },
       {
         heading: "如何让费用更可控",
@@ -462,7 +463,7 @@ export const ZH_SERVICE_PAGES: ZhPage[] = [
     faq: [
       { q: "可以先给我一个大概价格吗？", a: "可以。在微信咨询时描述情况，我们会给出一个区间；正式报价在评估后以书面形式提供。" },
       { q: "有最低消费吗？", a: "有，按服务类型不同。请在咨询时确认。" },
-      { q: "开发票吗？", a: "可提供泰国公司的正式收据/发票。" },
+      { q: "开发票吗？", a: receiptNote("zh") ?? "付款凭证与开票安排请在确认书面报价前咨询。" },
     ],
     related: ["how-it-works", "contact"],
     primaryCta: "wechat",
@@ -596,15 +597,15 @@ export const ZH_SERVICE_PAGES: ZhPage[] = [
     slug: "contact",
     kind: "info",
     service: "general",
-    title: "联系我们 — 微信咨询 / 提交案件资料",
+    title: "联系我们 — 微信 / 邮箱初步咨询",
     description: "通过微信、邮件或在线表单联系泰国本地调查团队。首次咨询免费，24 小时内回复，全程中文沟通。",
     h1: "联系我们",
     eyebrow: "Intake · 联系",
-    intro: "两种方式开始：直接微信咨询，或填写案件资料表单获得书面评估与报价。两种方式都免费，都保密。",
+    intro: "两种方式开始：直接微信咨询，或填写初步咨询表单，只需联系方式与简短目标，无需发送证件、照片或证据材料。两种方式都免费，都保密。",
     sections: [],
     faq: [
       { q: "多久会回复？", a: "工作日通常几小时内，最迟 24 小时内（泰国时间）。" },
-      { q: "提交资料后会发生什么？", a: "您会立即收到一个案件编号。我们评估后通过您留下的微信或邮箱联系您，给出可行性说明与报价。" },
+      { q: "提交咨询后会发生什么？", a: "提交成功后，页面会显示参考编号。我们会评估咨询目标，并通过您选择的微信或邮箱联系您，说明可行的服务范围及后续步骤。" },
     ],
     related: ["how-it-works", "pricing"],
     primaryCta: "intake",

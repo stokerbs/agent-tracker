@@ -1,3 +1,4 @@
+import { CustomerJourneys } from "@/components/marketing/customer-journeys";
 import Link from "next/link";
 import {
   HeartCrack, Wallet, MapPin, UserSearch, Briefcase, Building2, ShieldCheck, Globe2, MessageSquareText,
@@ -56,12 +57,14 @@ export async function MarketingHomeZH() {
         titleRest={h.hero.titleRest}
         subtitle={h.hero.subtitle}
         ctas={[
-          { href: "/zh/contact#intake", label: "提交案件资料", icon: <ArrowRight className="h-4 w-4 order-last" />, className: "bg-primary font-semibold text-primary-foreground" },
+          { href: "/zh/contact#intake", label: "预约初步咨询", icon: <ArrowRight className="h-4 w-4 order-last" />, className: "bg-primary font-semibold text-primary-foreground" },
           { href: "/zh/how-it-works", label: "了解流程", className: "border border-border font-medium hover:bg-muted" },
         ]}
         tagline={h.hero.tagline}
         scrollLabel={h.hero.scrollLabel}
       />
+      <CustomerJourneys lang="zh" />
+
       {/* WeChat is a client island, so it sits right under the hero CTAs. */}
       <div className="border-b border-border/60 bg-card/30">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-3 px-4 py-4 text-sm">

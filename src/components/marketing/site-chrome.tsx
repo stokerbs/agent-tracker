@@ -1,11 +1,10 @@
 import { OwnerAnalytics } from "@/components/marketing/owner-analytics";
-import Link from "next/link";
 import { Crosshair } from "lucide-react";
 import { ContactFab } from "@/components/marketing/contact-fab";
 import { AssistantWidget } from "@/components/marketing/assistant-widget";
 import { StickyContactBar } from "@/components/marketing/sticky-contact-bar";
 import { ExitIntent } from "@/components/marketing/exit-intent";
-import { SiteNav, SiteFooterLinks } from "@/components/marketing/site-nav";
+import { SiteNav, SiteFooterLinks, SiteBrand, SiteFooterBranding, SiteFooterPrivacy, SiteServiceDescriptor } from "@/components/marketing/site-nav";
 import { FACTS } from "@/lib/marketing/facts";
 import { AttributionCapture } from "@/components/marketing/attribution-capture";
 import { MarketingDocumentLanguage } from "@/components/marketing/document-language";
@@ -31,13 +30,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         {/* Status strip */}
         <div className="border-b border-border/50 bg-background/60 backdrop-blur">
           <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-            <span className="flex items-center gap-1.5">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success/70" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-success" />
-              </span>
-              Field unit online
-            </span>
+            <SiteServiceDescriptor />
             <span className="hidden sm:inline text-primary/70">Confidential // Detective Pulse</span>
             <span>Est. {FACTS.confirmed.foundingYear}</span>
           </div>
@@ -46,40 +39,27 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         {/* Header */}
         <header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-md print:hidden">
           <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5">
-            <Link href="/" className="group flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-md border border-primary/40 bg-primary/10 text-primary transition-colors group-hover:border-primary/70">
-                <Crosshair className="h-5 w-5" />
-              </span>
-              {/* Brand text hides on mobile so the nav links fit; the icon
-                  still links home. */}
-              <span className="hidden font-serif text-lg font-bold tracking-tight sm:inline">
-                Detective<span className="text-primary">Pulse</span>
-              </span>
-            </Link>
+            <SiteBrand />
             <SiteNav />
           </div>
         </header>
 
-        <OwnerAnalytics />
         <main>{children}</main>
+        <OwnerAnalytics />
 
         {/* Footer */}
         <footer className="border-t border-border/60 bg-background/60 print:hidden">
-          <div className="mx-auto max-w-5xl px-4 py-8">
+          <div className="mx-auto max-w-5xl px-4 pb-40 pt-8 lg:pb-8">
             <div className="dp-hairline mb-6" />
             <div className="flex flex-col items-center gap-2 text-center">
               <span className="flex items-center gap-2 font-serif text-base font-bold">
                 <Crosshair className="h-4 w-4 text-primary" />
                 Detective<span className="text-primary">Pulse</span>
               </span>
-              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-                © {new Date().getFullYear()} · Since {FACTS.confirmed.foundingYear} · นักสืบเอกชนมืออาชีพ
-              </p>
+              <SiteFooterBranding year={new Date().getFullYear()} />
               <SiteFooterLinks />
               <div id="dp-analytics-settings" className="w-full print:hidden" />
-              <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-primary/80">
-                {"// End of file — all case data confidential"}
-              </p>
+              <SiteFooterPrivacy />
             </div>
           </div>
         </footer>

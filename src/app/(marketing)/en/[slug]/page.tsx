@@ -1,3 +1,4 @@
+import { ContactPage } from "@/components/marketing/contact-page";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
@@ -107,6 +108,7 @@ export default async function MarketingArticleEN(
 
   const page = getMarketingPageEN(slug);
   if (!page) notFound();
+  if (page.slug === "contact") return <ContactPage page={page} lang="en" />;
 
   const cover = getArticleCover(page.slug, page.title, "en", page);
   const registrySlugs = new Set(SERVICE_PAGES.en.map((p) => p.slug));

@@ -51,7 +51,7 @@ export function ZhMarketingPage({ page, articles = [] }: { page: ZhPage; article
                 <>
                   <WeChatCta placement="hero" service={ctaService} />
                   <Link href="/zh/contact#intake" className="inline-flex items-center gap-2 rounded-lg border border-border px-5 py-3 font-medium hover:bg-muted">
-                    提交案件资料 <ArrowRight className="h-4 w-4" />
+                    预约初步咨询 <ArrowRight className="h-4 w-4" />
                   </Link>
                 </>
               ) : (
@@ -60,16 +60,29 @@ export function ZhMarketingPage({ page, articles = [] }: { page: ZhPage; article
                     <PrintButton />
                   ) : (
                     <Link href={isContact || isPartners ? "#intake" : "/zh/contact#intake"} className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-3 font-semibold text-primary-foreground hover:opacity-90">
-                      {isPartners ? "提交合作申请" : "提交案件资料"} <ArrowRight className="h-4 w-4" />
+                      {isPartners ? "提交合作申请" : "预约初步咨询"} <ArrowRight className="h-4 w-4" />
                     </Link>
                   )}
                   <WeChatCta placement="hero" service={ctaService} variant="secondary" />
                 </>
               )}
             </div>
+            {isContact && <div className="mt-5"><ZhContactLinks showIntake={false} /></div>}
           </div>
         </div>
       </section>
+
+      {/* Contact: intake form */}
+      {isContact && (
+        <section id="intake" className="border-t border-border/60 bg-card/30 scroll-mt-24">
+          <div className="mx-auto max-w-3xl px-4 py-16">
+            <SectionHeading eyebrow="Consultation · 初步咨询" title="预约初步咨询" sub="只需选择服务、留下邮箱或微信，并简述咨询目的。首次咨询无需上传照片、证件或案件材料。" />
+            <div className="mt-10">
+              <ZhIntakeForm />
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Body sections */}
       {page.sections.length > 0 && (
@@ -181,18 +194,6 @@ export function ZhMarketingPage({ page, articles = [] }: { page: ZhPage; article
               <p className="mt-1">网站：https://detectivepulse.com/zh · 合作伙伴：https://detectivepulse.com/zh/partners</p>
             </div>
             <div data-print-hide><PrintButton /></div>
-          </div>
-        </section>
-      )}
-
-      {/* Contact: intake form */}
-      {isContact && (
-        <section id="intake" className="border-t border-border/60 bg-card/30 scroll-mt-24">
-          <div className="mx-auto max-w-3xl px-4 py-16">
-            <SectionHeading eyebrow="Intake · 案件资料" title="提交案件资料" sub="填写后立即获得案件编号。我们评估后在 24 小时内通过微信或邮箱联系您，给出可行性说明与报价。" />
-            <div className="mt-10">
-              <ZhIntakeForm />
-            </div>
           </div>
         </section>
       )}

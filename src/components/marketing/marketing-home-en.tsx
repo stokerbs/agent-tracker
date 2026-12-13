@@ -1,3 +1,4 @@
+import { CustomerJourneys, ServiceAreas } from "@/components/marketing/customer-journeys";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -80,6 +81,8 @@ export function MarketingHomeEN() {
         scrollLabel="Scroll to investigate"
       />
 
+      <CustomerJourneys lang="en" />
+
       {/* Video */}
       <section className="mx-auto max-w-3xl px-4 py-16">
         <SectionHeading eyebrow="Evidence Reel · Intro" title="About Detective Pulse" />
@@ -153,9 +156,11 @@ export function MarketingHomeEN() {
               </li>
             ))}
           </ol>
-          <p className="mt-8 text-center font-mono text-[11px] uppercase tracking-wider text-muted-foreground">* If the client cancels, the deposit is non-refundable.</p>
+          <p className="mt-8 text-center font-mono text-[11px] uppercase tracking-wider text-muted-foreground">* If the client cancels after work has started, the deposit is non-refundable.</p>
         </div>
       </section>
+
+      <ServiceAreas lang="en" />
 
       {/* Articles — field notes */}
       <section id="articles" className="border-t border-border/60 bg-card/30">

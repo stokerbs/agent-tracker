@@ -14,6 +14,7 @@ export const metadata: Metadata = {
     title: "Careers — Join Our Investigators",
     description: "We're hiring professional private investigators. Apply online.",
     siteName: "Detective Pulse",
+    images: [{ url: "https://detectivepulse.com/api/og", width: 1200, height: 630 }],
   },
 };
 

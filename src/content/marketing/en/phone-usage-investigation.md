@@ -32,4 +32,4 @@ Scam calls and messages reach almost everyone in Thailand. When an unknown numbe
 
 If money is involved and the transfer is recent, contact your bank and Thailand's anti-scam hotline (AOC 1441) first; we then help with verification and evidence.
 
-Free, confidential consultation — **WhatsApp [096 846 1406](https://api.whatsapp.com/send?phone=+66968461406)** or **LINE [@detectivepluse](https://lin.ee/SSqk98x)**.
+Free, confidential consultation — **WhatsApp [096 846 1406](https://api.whatsapp.com/send?phone=66968461406)** or **LINE [@detectivepluse](https://lin.ee/SSqk98x)**.

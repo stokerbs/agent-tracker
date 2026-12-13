@@ -10,8 +10,14 @@ import { insertLeadResilient } from "@/lib/marketing/lead-insert";
 
 // Public, unauthenticated endpoint — the marketing site's contact form posts here.
 const schema = z.object({
-  name: z.string().trim().min(1).max(80),
-  phone: z.string().trim().min(6).max(30),
+  name: z.string().trim().max(80).default(""),
+  phone: z.string().trim().min(2).max(60).optional().or(z.literal("")),
+  wechatId: z.string().trim().min(2).max(60).optional().or(z.literal("")),
+  contactChannel: z.enum(["phone", "line", "whatsapp", "email", "wechat"]).optional(),
+  preferredStart: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((d) => {
+    const date = new Date(`${d}T00:00:00Z`);
+    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === d;
+  }).optional().or(z.literal("")),
   // Optional — validated as an email when provided; empty string is allowed.
   email: z.string().trim().max(120).email().optional().or(z.literal("")),
   caseType: z.string().trim().max(60).optional(),
@@ -25,6 +31,15 @@ const schema = z.object({
   // (bounded) so a filled one passes validation and hits the silent-success path
   // below (we don't want to signal to bots that they were detected).
   website: z.string().max(200).optional(),
+}).superRefine((data, ctx) => {
+  if (!data.phone && !data.email && !data.wechatId) ctx.addIssue({ code: "custom", path: ["phone"], message: "A contact method is required" });
+  const channel = data.contactChannel;
+  if (!channel && data.phone && data.phone.length < 6) ctx.addIssue({ code: "custom", path: ["phone"], message: "Invalid contact" });
+  if (channel === "email" && !data.email) ctx.addIssue({ code: "custom", path: ["email"], message: "Email required" });
+  if (channel === "wechat" && !data.wechatId) ctx.addIssue({ code: "custom", path: ["wechatId"], message: "WeChat required" });
+  if (channel === "line" && !data.phone) ctx.addIssue({ code: "custom", path: ["phone"], message: "LINE ID required" });
+  if ((channel === "phone" || channel === "whatsapp") && data.phone && data.phone.replace(/\D/g, "").length < 6) ctx.addIssue({ code: "custom", path: ["phone"], message: "Invalid phone" });
+  if ((channel === "phone" || channel === "whatsapp") && !data.phone) ctx.addIssue({ code: "custom", path: ["phone"], message: "Phone required" });
 });
 
 function clientIp(req: NextRequest): string {
@@ -64,10 +79,13 @@ export async function POST(request: NextRequest) {
   const nowIso = new Date().toISOString();
   const row = {
     name: data.name,
-    phone: data.phone,
+    phone: data.phone || null,
+    ...(data.wechatId ? { wechat_id: data.wechatId } : {}),
     email: data.email ? data.email : null,
     case_type: data.caseType ?? null,
-    message: data.message ?? null,
+    message: data.contactChannel
+      ? [`[Preferred contact: ${data.contactChannel}]`, data.preferredStart ? `[Preferred start: ${data.preferredStart}]` : "", data.message ?? ""].filter(Boolean).join("\n")
+      : data.message ?? null,
     locale: data.locale,
     source: "website",
     stage: "new",
@@ -102,7 +120,7 @@ export async function POST(request: NextRequest) {
     await notifyRole(["admin"], {
       type: "system",
       title: "ลูกค้าใหม่ติดต่อเข้ามา",
-      body: `${data.name} · ${data.phone}${data.caseType ? ` · ${data.caseType}` : ""} · ${leadRef}`,
+      body: `${data.name || "Consultation"} · ${data.phone || data.email || data.wechatId}${data.caseType ? ` · ${data.caseType}` : ""} · ${leadRef}`,
       url: notificationLinks.leads(),
       priority: "high",
       line: true,

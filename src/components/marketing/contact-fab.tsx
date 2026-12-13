@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { MessageCircle, X, Phone, Mail } from "lucide-react";
 import { LineIcon, WhatsAppIcon, FacebookIcon } from "@/components/marketing/brand-icons";
@@ -40,6 +40,17 @@ export function ContactFab() {
   // English → WhatsApp, then email (corporate), phone; LINE last.
   const channels = lang === "en" ? [whatsapp, email, call, line, facebook] : [line, whatsapp, call, facebook, email];
   const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { setOpen(false); toggleRef.current?.focus(); }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
   const [nudged, setNudged] = useState(false);
 
   useEffect(() => {
@@ -62,10 +73,10 @@ export function ContactFab() {
           never resizes this fixed container (that resize was the site's entire
           Cumulative Layout Shift when the panel auto-opens). */}
       {open && (
-        <div className="absolute bottom-[4.25rem] right-0 w-60 overflow-hidden rounded-2xl border border-border/60 bg-card shadow-2xl">
+        <div id={panelId} role="region" aria-label={t.title} className="absolute bottom-[4.25rem] right-0 max-h-[calc(100dvh-12rem)] w-60 overflow-y-auto rounded-2xl border border-border/60 bg-card shadow-2xl">
           <div className="flex items-center justify-between border-b border-border/60 bg-primary px-4 py-3 text-primary-foreground">
             <span className="text-sm font-semibold">{t.title}</span>
-            <button onClick={() => setOpen(false)} aria-label={t.close}><X className="h-4 w-4" /></button>
+            <button type="button" onClick={() => { setOpen(false); toggleRef.current?.focus(); }} aria-label={t.close} className="flex h-11 w-11 shrink-0 items-center justify-center"><X className="h-4 w-4" /></button>
           </div>
           <div className="flex flex-col gap-2 p-3">
             {channels.map((c) => (
@@ -85,8 +96,12 @@ export function ContactFab() {
 
       {/* Toggle button */}
       <button
+        ref={toggleRef}
+        type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label={t.open}
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-label={open ? t.close : t.open}
         className="relative flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl transition-transform hover:scale-105"
       >
         {!open && !nudged && (

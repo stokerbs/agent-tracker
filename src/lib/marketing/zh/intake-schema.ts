@@ -13,6 +13,12 @@ export const ZH_SERVICES = [
   "on_site",
   "asset",
   "other",
+  "corporate",
+  "partner_verification",
+  "fraud",
+  "legal",
+  "cyber",
+  "mystery_shopper",
 ] as const;
 
 /** Client's own country/region — enum so nothing free-text reaches analytics. */
@@ -34,13 +40,14 @@ export const ZH_INTAKE_ALLOWED_MIME = ["image/jpeg", "image/png", "image/webp", 
 const optionalText = (max: number) => z.string().trim().max(max).optional().or(z.literal(""));
 
 export const zhIntakeSchema = z.object({
-  name: z.string().trim().min(1).max(80),
-  wechatId: z.string().trim().min(2).max(60),
+  name: z.string().trim().max(80).default(""),
+  wechatId: z.string().trim().min(2).max(60).optional().or(z.literal("")),
+  contactChannel: z.enum(["email", "wechat"]).optional(),
   email: z.string().trim().max(120).email().optional().or(z.literal("")),
-  country: z.enum(ZH_COUNTRIES),
-  targetLocation: z.enum(ZH_LOCATIONS),
+  country: z.enum(ZH_COUNTRIES).optional(),
+  targetLocation: z.enum(ZH_LOCATIONS).optional(),
   service: z.enum(ZH_SERVICES),
-  knownInfo: z.string().trim().min(10).max(3000),
+  knownInfo: z.string().trim().min(10).max(3000).optional().or(z.literal("")),
   objective: z.string().trim().min(5).max(1500),
   // ISO calendar date (yyyy-mm-dd) or empty — the form uses <input type=date>.
   // Must be a real date: the column is `date`, so 2026-02-31 would 500 later.
@@ -54,9 +61,9 @@ export const zhIntakeSchema = z.object({
     }, "invalid calendar date")
     .optional()
     .or(z.literal("")),
-  estimatedDuration: z.enum(ZH_DURATIONS),
-  urgency: z.enum(ZH_URGENCY),
-  budgetRange: z.enum(ZH_BUDGETS),
+  estimatedDuration: z.enum(ZH_DURATIONS).optional(),
+  urgency: z.enum(ZH_URGENCY).optional(),
+  budgetRange: z.enum(ZH_BUDGETS).optional(),
   // PDPA / PIPL: explicit consent is required — must be exactly true.
   consent: z.literal(true),
   // Attribution (client-supplied, bounded, informational only).
@@ -68,6 +75,10 @@ export const zhIntakeSchema = z.object({
   utmTerm: optionalText(150),
   // Honeypot — bots fill it; humans never see it.
   website: z.string().max(200).optional(),
+}).superRefine((data, ctx) => {
+  if (!data.wechatId && !data.email) ctx.addIssue({ code: "custom", path: ["email"], message: "Email or WeChat is required" });
+  if (data.contactChannel === "email" && !data.email) ctx.addIssue({ code: "custom", path: ["email"], message: "Email is required" });
+  if (data.contactChannel === "wechat" && !data.wechatId) ctx.addIssue({ code: "custom", path: ["wechatId"], message: "WeChat is required" });
 });
 
 export type ZhIntakeInput = z.infer<typeof zhIntakeSchema>;
@@ -81,6 +92,7 @@ export function intakeFromFormData(fd: FormData): Record<string, unknown> {
   return {
     name: s("name"),
     wechatId: s("wechatId"),
+    contactChannel: s("contactChannel"),
     email: s("email"),
     country: s("country"),
     targetLocation: s("targetLocation"),

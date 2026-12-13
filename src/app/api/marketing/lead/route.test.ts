@@ -69,6 +69,27 @@ describe("POST /api/marketing/lead", () => {
     expect(vi.mocked(notifyRole)).toHaveBeenCalled();
   });
 
+  it("accepts email-only initial consultation without requesting a name or phone", async () => {
+    const s = svc();
+    vi.mocked(createServiceClient).mockReturnValue(s.client as never);
+    const res = await POST(req({ email: "lead@example.com", contactChannel: "email", caseType: "Legal support", message: "Initial objective", consent: true }));
+    expect(res.status).toBe(200);
+    expect(s.insert).toHaveBeenCalledWith(expect.objectContaining({ name: "", phone: null, email: "lead@example.com", message: "[Preferred contact: email]\nInitial objective" }));
+  });
+
+  it("supports a LINE ID without treating it as a phone number", async () => {
+    expect((await POST(req({ ...valid, phone: "id", contactChannel: "line" }))).status).toBe(200);
+  });
+
+  it("rejects a missing selected contact channel and impossible date before insert", async () => {
+    const s = svc();
+    vi.mocked(createServiceClient).mockReturnValue(s.client as never);
+    expect((await POST(req({ ...valid, contactChannel: "email" }))).status).toBe(400);
+    expect((await POST(req({ ...valid, contactChannel: "phone", phone: "not-a-number" }))).status).toBe(400);
+    expect((await POST(req({ ...valid, preferredStart: "2026-02-31" }))).status).toBe(400);
+    expect(s.insert).not.toHaveBeenCalled();
+  });
+
   it("stores a valid email when provided", async () => {
     const s = svc();
     vi.mocked(createServiceClient).mockReturnValue(s.client as never);

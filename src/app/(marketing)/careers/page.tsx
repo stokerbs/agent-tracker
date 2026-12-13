@@ -14,6 +14,7 @@ export const metadata: Metadata = {
     title: "ร่วมงานกับเรา — สมัครเป็นนักสืบ",
     description: "เปิดรับสมัครทีมนักสืบเอกชนมืออาชีพ สมัครออนไลน์ได้ที่นี่",
     siteName: "Detective Pulse",
+    images: [{ url: "https://detectivepulse.com/api/og", width: 1200, height: 630 }],
   },
 };
 

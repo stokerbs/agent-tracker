@@ -1,3 +1,4 @@
+import { ContactPage } from "@/components/marketing/contact-page";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
@@ -112,6 +113,7 @@ export default async function MarketingArticle(
 
   const page = getMarketingPage(slug);
   if (!page) notFound();
+  if (page.slug === "ติดต่อนักสืบ") return <ContactPage page={page} lang="th" />;
 
   const cover = getArticleCover(page.slug, page.title, "th", page);
   // Related: same-topic pages, preferring the registry (service) pages' H1 as the label.

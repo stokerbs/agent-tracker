@@ -1,3 +1,6 @@
+import { PUBLIC_LANDING_PATHS } from "./public-paths";
+import { MEASUREMENT_CONSENT_KEY, readMeasurementChoice } from "./measurement-consent";
+
 /**
  * First-touch marketing attribution for the TH / EN marketing site.
  *
@@ -6,9 +9,10 @@
  * `/api/marketing/assistant`) so `marketing_leads` can answer "which page,
  * campaign and keyword produced this case" (docs/seo-growth-audit §12.8).
  *
- * Privacy: only the landing path, an external referrer, utm_* values and the
- * ad click ids are stored — never personal data. Every field is bounded here
- * AND re-validated server-side (the API is the authority).
+ * Privacy: persistence requires the existing analytics preference. Click IDs
+ * additionally require explicit advertising measurement consent. Referrers are
+ * reduced to their origin; only known public landing paths are retained.
+ * Every field is bounded here AND re-validated server-side.
  * `parseAttribution` is pure and unit-tested; the storage wrappers never throw.
  */
 export interface Attribution {
@@ -27,6 +31,27 @@ export interface Attribution {
 
 export const ATTRIBUTION_STORAGE_KEY = "dp_attr";
 export const ATTRIBUTION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const CONSENT_STORAGE_KEY = MEASUREMENT_CONSENT_KEY;
+type AttributionConsent = "stats" | "ads";
+
+/** Read the existing preference without changing it or interpreting legacy yes as ads. */
+function readConsent(): AttributionConsent | null {
+  const choice = readMeasurementChoice();
+  if (choice === "ads") return "ads";
+  if (choice === "stats" || choice === "yes") return "stats";
+  return null;
+}
+
+function clearStored(): void {
+  try { window.localStorage.removeItem(ATTRIBUTION_STORAGE_KEY); } catch { /* Best effort. */ }
+}
+
+function clickId(query: URLSearchParams, name: string, adsConsent: boolean): string {
+  if (!adsConsent) return "";
+  const values = query.getAll(name);
+  if (values.length !== 1) return "";
+  return /^[A-Za-z0-9_-]{20,200}$/.test(values[0]) && !/^\d+$/.test(values[0]) ? values[0] : "";
+}
 
 export const ATTRIBUTION_LIMITS = {
   landing_page: 300,
@@ -42,29 +67,44 @@ export const ATTRIBUTION_LIMITS = {
 
 const clip = (v: string | null | undefined, max: number) => (v ?? "").trim().slice(0, max);
 
+
+export function safeLandingPath(pathname: string): string {
+  let decoded: string;
+  try { decoded = decodeURIComponent(pathname.split(/[?#]/, 1)[0]); } catch { return "/"; }
+  if (!decoded.startsWith("/") || decoded.startsWith("//") || /[\\\u0000-\u001f]/.test(decoded)) return "/";
+  decoded = decoded.replace(/\/$/, "") || "/";
+  if (PUBLIC_LANDING_PATHS.has(decoded)) return new URL(decoded, "https://detectivepulse.com").pathname;
+  if (/^\/en\/articles(?:\/|$)/.test(decoded)) return "/en/articles";
+  if (/^\/zh\/articles(?:\/|$)/.test(decoded)) return "/zh/articles";
+  if (/^\/articles(?:\/|$)/.test(decoded)) return "/articles";
+  if (decoded === "/en" || decoded.startsWith("/en/")) return "/en";
+  if (decoded === "/zh" || decoded.startsWith("/zh/")) return "/zh";
+  return "/";
+}
+
 /** Pure: build the attribution record from the current URL + document referrer. */
-export function parseAttribution(url: URL, referrer: string, now: Date = new Date()): Attribution {
+export function parseAttribution(url: URL, referrer: string, now: Date = new Date(), adsConsent = false): Attribution {
   const q = url.searchParams;
   // Internal navigation is not a referrer; only keep an external origin.
   let ref = "";
   try {
     if (referrer) {
       const r = new URL(referrer);
-      if (r.host.replace(/^www\./, "") !== url.host.replace(/^www\./, "")) ref = `${r.origin}${r.pathname}`;
+      if (/^https?:$/.test(r.protocol) && r.host.replace(/^www\./, "") !== url.host.replace(/^www\./, "")) ref = r.origin;
     }
   } catch {
     ref = "";
   }
   return {
-    landing_page: clip(url.pathname, ATTRIBUTION_LIMITS.landing_page),
+    landing_page: safeLandingPath(url.pathname),
     referrer: clip(ref, ATTRIBUTION_LIMITS.referrer),
     utm_source: clip(q.get("utm_source"), ATTRIBUTION_LIMITS.utm_source),
     utm_medium: clip(q.get("utm_medium"), ATTRIBUTION_LIMITS.utm_medium),
     utm_campaign: clip(q.get("utm_campaign"), ATTRIBUTION_LIMITS.utm_campaign),
     utm_term: clip(q.get("utm_term"), ATTRIBUTION_LIMITS.utm_term),
     utm_content: clip(q.get("utm_content"), ATTRIBUTION_LIMITS.utm_content),
-    gclid: clip(q.get("gclid"), ATTRIBUTION_LIMITS.gclid),
-    fbclid: clip(q.get("fbclid"), ATTRIBUTION_LIMITS.fbclid),
+    gclid: clickId(q, "gclid", adsConsent),
+    fbclid: clickId(q, "fbclid", adsConsent),
     first_seen: now.toISOString(),
   };
 }
@@ -77,35 +117,69 @@ export function shouldReplace(existing: Attribution | null, incoming: Attributio
   return !tagged(existing) && tagged(incoming);
 }
 
-function readStored(): Attribution | null {
+function storedRecord(value: Attribution, consent: AttributionConsent): string {
+  return JSON.stringify({
+    ...value,
+    // Bind saved click IDs to the exact permission record under which they were
+    // captured. A later opt-in must not resurrect pre-consent or legacy IDs.
+    adConsent: consent === "ads" ? window.localStorage.getItem(CONSENT_STORAGE_KEY) : undefined,
+  });
+}
+
+function readStored(consent: AttributionConsent): Attribution | null {
   try {
     const raw = window.localStorage.getItem(ATTRIBUTION_STORAGE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<Attribution> | null;
-    if (!parsed || typeof parsed !== "object" || typeof parsed.first_seen !== "string") return null;
-    if (Date.now() - new Date(parsed.first_seen).getTime() > ATTRIBUTION_TTL_MS) return null;
-    return parsed as Attribution;
+    const parsed = JSON.parse(raw) as (Partial<Attribution> & { adConsent?: string }) | null;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || typeof parsed.first_seen !== "string") return null;
+    const firstSeen = new Date(parsed.first_seen).getTime();
+    if (!Number.isFinite(firstSeen) || firstSeen > Date.now() || Date.now() - firstSeen > ATTRIBUTION_TTL_MS) {
+      clearStored();
+      return null;
+    }
+    // Re-sanitise legacy records before using them. Never replay private URLs or
+    // click IDs saved before the current advertising permission was granted.
+    const url = new URL("https://detectivepulse.com" + safeLandingPath(typeof parsed.landing_page === "string" ? parsed.landing_page : "/"));
+    for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "fbclid"] as const) {
+      if (typeof parsed[key] === "string") url.searchParams.set(key, parsed[key]);
+    }
+    const sameAdPermission = consent === "ads" && parsed.adConsent === window.localStorage.getItem(CONSENT_STORAGE_KEY);
+    const safe = parseAttribution(url, typeof parsed.referrer === "string" ? parsed.referrer : "", new Date(firstSeen), sameAdPermission);
+    // Drop old identifiers on downgrade and strip paths from older referrers.
+    const record = storedRecord(safe, consent);
+    if (record !== raw) window.localStorage.setItem(ATTRIBUTION_STORAGE_KEY, record);
+    return safe;
   } catch {
     return null;
   }
 }
 
-/** Capture first-touch attribution for this visitor (idempotent; safe to call on every page view). */
+/** Capture first-touch attribution only after the visitor's existing opt-in. */
 export function captureAttribution(): Attribution | null {
   if (typeof window === "undefined") return null;
+  const consent = readConsent();
+  if (!consent) {
+    clearStored();
+    return null;
+  }
   try {
-    const existing = readStored();
-    const incoming = parseAttribution(new URL(window.location.href), document.referrer);
+    const existing = readStored(consent);
+    const incoming = parseAttribution(new URL(window.location.href), document.referrer, new Date(), consent === "ads");
     if (!shouldReplace(existing, incoming)) return existing;
-    window.localStorage.setItem(ATTRIBUTION_STORAGE_KEY, JSON.stringify(incoming));
+    window.localStorage.setItem(ATTRIBUTION_STORAGE_KEY, storedRecord(incoming, consent));
     return incoming;
   } catch {
     return null;
   }
 }
 
-/** The stored attribution (or a fresh capture when none exists). Never throws. */
+/** Recheck consent on every read, including after a same-tab preference change. */
 export function getAttribution(): Attribution | null {
   if (typeof window === "undefined") return null;
-  return readStored() ?? captureAttribution();
+  const consent = readConsent();
+  if (!consent) {
+    clearStored();
+    return null;
+  }
+  return readStored(consent) ?? captureAttribution();
 }

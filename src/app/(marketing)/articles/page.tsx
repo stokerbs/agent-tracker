@@ -12,13 +12,14 @@ export const metadata: Metadata = {
   title: "บทความน่ารู้เกี่ยวกับงานนักสืบเอกชน",
   description:
     "รวมบทความและความรู้เรื่องงานสืบ — สืบชู้สาว สืบทรัพย์สิน เช็คประวัติบุคคล ตามหาคน นักสืบไอที การจ้างนักสืบ และอื่น ๆ จากนักสืบเอกชนมืออาชีพ",
-  alternates: { canonical: "/articles", languages: { th: "/articles", en: "/en/articles", "zh-CN": "/zh/articles" } },
+  alternates: { canonical: "/articles", languages: { th: "/articles", en: "/en/articles", "zh-CN": "/zh/articles", "x-default": "/en/articles" } },
   openGraph: {
     type: "website",
     url: "https://detectivepulse.com/articles",
     title: "บทความน่ารู้เกี่ยวกับงานนักสืบเอกชน",
     description: "รวมบทความและความรู้เรื่องงานสืบจากนักสืบเอกชนมืออาชีพ",
     siteName: "Detective Pulse",
+    images: [{ url: "https://detectivepulse.com/api/og", width: 1200, height: 630 }],
   },
 };
 

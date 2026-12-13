@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, XCircle, PhoneCall, ShieldCheck, Clock } from "lucide-react";
+import { ArrowRight, CheckCircle2, XCircle, PhoneCall, ShieldCheck, Clock, Mail } from "lucide-react";
 import { SectionHeading, FileTag, Stamp, CornerTicks, Eyebrow } from "@/components/marketing/ui";
 import { Faq } from "@/components/marketing/faq";
 import { Breadcrumb } from "@/components/marketing/breadcrumb";
@@ -19,7 +19,7 @@ export interface RelatedLink { href: string; title: string }
 const UI = {
   th: {
     home: "หน้าแรก", services: "บริการ", info: "เกี่ยวกับเรา", locations: "พื้นที่ให้บริการ",
-    lineCta: "ปรึกษาฟรีทาง LINE", waCta: "WhatsApp", callCta: "โทร", formCta: "ให้เราติดต่อกลับ",
+    emailCta: "อีเมล", lineCta: "ปรึกษาฟรีทาง LINE", waCta: "WhatsApp", callCta: "โทร", formCta: "ให้เราติดต่อกลับ",
     deliverables: "สิ่งที่คุณจะได้รับ", notOffered: "สิ่งที่เราไม่ทำ", notOfferedNote: "เราใช้เฉพาะวิธีที่ถูกกฎหมายและปฏิบัติตาม PDPA — ข้อมูลที่กฎหมายคุ้มครองเข้าถึงได้เฉพาะผ่านกระบวนการศาล",
     process: "ขั้นตอนการทำงาน", faqEyebrow: "Briefing · คำถามที่พบบ่อย", faq: "คำถามที่พบบ่อย",
     related: "หน้าที่เกี่ยวข้อง", ctaEyebrow: "Open a Case · เปิดคดี", ctaTitle: "ปรึกษาฟรี เป็นความลับ", ctaSub: "เล่าสถานการณ์ให้เราฟัง — ประเมินความเป็นไปได้และขอบเขตที่ทำได้ตามกฎหมายให้ก่อนเสนอราคา",
@@ -34,7 +34,7 @@ const UI = {
   },
   en: {
     home: "Home", services: "Services", info: "About", locations: "Service areas",
-    lineCta: "LINE", waCta: "Chat on WhatsApp", callCta: "Call", formCta: "Request a free assessment",
+    emailCta: "Email", lineCta: "LINE", waCta: "Chat on WhatsApp", callCta: "Call", formCta: "Request a free assessment",
     deliverables: "What you receive", notOffered: "What we never do", notOfferedNote: "Lawful methods only, in line with Thailand's PDPA — legally protected records are available only through court process.",
     process: "How it works", faqEyebrow: "Briefing · FAQ", faq: "Frequently asked questions",
     related: "Related pages", ctaEyebrow: "Open a Case · Contact", ctaTitle: "Free, confidential assessment", ctaSub: "Tell us the situation — we assess feasibility and the lawful scope before any quote.",
@@ -86,6 +86,7 @@ export function ServicePage({ page, related }: { page: MarketingServicePage; rel
                 )}
                 <a href="#contact" className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-3 font-semibold text-primary-foreground hover:opacity-90">{t.formCta} <ArrowRight className="h-4 w-4" /></a>
                 <TrackedLink href={CONTACT.phoneTel} placement="hero" className="inline-flex items-center gap-2 rounded-lg border border-border px-5 py-3 font-medium hover:bg-muted"><PhoneCall className="h-4 w-4 text-primary" /> {t.callCta} {CONTACT.phoneDisplay}</TrackedLink>
+                <TrackedLink href={CONTACT.mailto} placement="hero" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-5 py-3 font-medium hover:bg-muted"><Mail className="h-4 w-4 text-primary" /> {t.emailCta}</TrackedLink>
               </div>
             </div>
 

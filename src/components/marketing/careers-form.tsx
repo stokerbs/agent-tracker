@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Send, CheckCircle2, MessageCircle, Loader2 } from "lucide-react";
-import { sendGTMEvent } from "@next/third-parties/google";
+import { track } from "@/lib/marketing/analytics";
 import { CONTACT } from "@/lib/marketing/contact";
 
 type Lang = "th" | "en";
@@ -58,12 +58,18 @@ const LINE_URL = CONTACT.lineUrl;
 
 export function CareersForm({ lang = "th" }: { lang?: Lang }) {
   const t = COPY[lang];
+  const id = useId();
+  const submitting = useRef(false);
+  const completed = useRef(false);
+  const successHeading = useRef<HTMLHeadingElement>(null);
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [error, setError] = useState<string>("");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submitting.current || completed.current) return;
     const form = e.currentTarget;
+    if (!form.reportValidity()) return;
     const fd = new FormData(form);
     const name = String(fd.get("name") ?? "").trim();
     const phone = String(fd.get("phone") ?? "").trim();
@@ -83,6 +89,7 @@ export function CareersForm({ lang = "th" }: { lang?: Lang }) {
       setError(t.consentRequired);
       return;
     }
+    submitting.current = true;
     setState("sending");
     setError("");
     try {
@@ -101,10 +108,20 @@ export function CareersForm({ lang = "th" }: { lang?: Lang }) {
           website: String(fd.get("website") ?? ""),
         }),
       });
-      if (res.ok) {
-        sendGTMEvent({ event: "career_application", position: fd.get("position") ?? undefined, locale: lang });
+      const data = (await res.json().catch(() => ({}))) as { ok?: unknown };
+      if (res.ok && data.ok === true) {
+        completed.current = true;
         setState("done");
         form.reset();
+        requestAnimationFrame(() => successHeading.current?.focus());
+        if (!fd.get("website")) {
+          try {
+            const positions = ["field", "cyber", "analysis", "coordination", "other"] as const;
+            const selected = String(fd.get("position") ?? "");
+            const positionIndex = (t.positionOptions as readonly string[]).indexOf(selected);
+            track({ event: "career_application", position: positions[positionIndex], locale: lang });
+          } catch { /* Measurement must not change a successful application. */ }
+        }
         return;
       }
       setState("error");
@@ -112,14 +129,16 @@ export function CareersForm({ lang = "th" }: { lang?: Lang }) {
     } catch {
       setState("error");
       setError(t.errGeneric);
+    } finally {
+      submitting.current = false;
     }
   }
 
   if (state === "done") {
     return (
-      <div className="rounded-xl border border-primary/40 bg-primary/5 p-6 text-center">
+      <div role="status" aria-live="polite" className="rounded-xl border border-primary/40 bg-primary/5 p-6 text-center">
         <CheckCircle2 className="mx-auto h-10 w-10 text-primary" />
-        <h3 className="mt-3 font-serif text-lg font-bold">{t.successTitle}</h3>
+        <h3 ref={successHeading} tabIndex={-1} className="mt-3 font-serif text-lg font-bold outline-none">{t.successTitle}</h3>
         <p className="mx-auto mt-1.5 max-w-sm text-sm text-muted-foreground">{t.successBody}</p>
         <a
           href={LINE_URL}
@@ -134,42 +153,31 @@ export function CareersForm({ lang = "th" }: { lang?: Lang }) {
   }
 
   const inputCls =
-    "w-full rounded-lg border border-border bg-background/60 px-3.5 py-2.5 text-sm outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-primary/60";
+    "min-h-11 w-full rounded-lg border border-border bg-background/60 px-3.5 py-2.5 text-base outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-primary/60";
 
   return (
-    <form onSubmit={onSubmit} className="mx-auto max-w-md space-y-3 text-left">
-      {/* Honeypot — visually hidden, off-screen; bots fill it, humans don't. */}
-      <input
-        type="text"
-        name="website"
-        tabIndex={-1}
-        autoComplete="off"
-        aria-hidden="true"
-        className="absolute left-[-9999px] h-0 w-0 opacity-0"
-      />
-      <div className="grid gap-3 sm:grid-cols-2">
-        <input name="name" required maxLength={80} placeholder={t.name} className={inputCls} />
-        <input name="phone" required maxLength={30} placeholder={t.phone} className={inputCls} />
+    <form onSubmit={onSubmit} aria-busy={state === "sending"} className="mx-auto max-w-md space-y-3 text-left">
+      <fieldset disabled={state === "sending"} className="min-w-0 space-y-3">
+      <div className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+        <label htmlFor={`${id}-website`}>Website</label>
+        <input id={`${id}-website`} type="text" name="website" tabIndex={-1} autoComplete="off" />
       </div>
-      <input name="email" type="email" inputMode="email" autoComplete="email" maxLength={120} placeholder={t.email} className={inputCls} />
-      <select name="position" defaultValue="" className={inputCls} aria-label={t.position}>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div><label htmlFor={`${id}-name`} className="mb-1.5 block text-sm font-medium">{t.name}</label><input id={`${id}-name`} name="name" required maxLength={80} autoComplete="name" className={inputCls} /></div>
+        <div><label htmlFor={`${id}-phone`} className="mb-1.5 block text-sm font-medium">{t.phone}</label><input id={`${id}-phone`} name="phone" required maxLength={30} autoComplete="tel" className={inputCls} /></div>
+      </div>
+      <div><label htmlFor={`${id}-email`} className="mb-1.5 block text-sm font-medium">{t.email}</label><input id={`${id}-email`} name="email" type="email" inputMode="email" autoComplete="email" maxLength={120} className={inputCls} /></div>
+      <div><label htmlFor={`${id}-position`} className="mb-1.5 block text-sm font-medium">{t.position}</label><select id={`${id}-position`} name="position" defaultValue="" className={inputCls}>
         <option value="" disabled>{t.choose}</option>
-        {t.positionOptions.map((o) => (
-          <option key={o} value={o}>{o}</option>
-        ))}
-      </select>
-      <input name="experience" maxLength={300} placeholder={t.experience} className={inputCls} />
-      <textarea name="message" rows={3} maxLength={1000} placeholder={t.message} className={inputCls} />
-
-      <label className="flex items-start gap-2 text-left text-xs leading-relaxed text-muted-foreground">
-        <input type="checkbox" name="consent" required className="mt-0.5 h-4 w-4 shrink-0 accent-primary" />
-        <span>
-          {t.consent}{" "}
-          <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2 hover:opacity-80">
-            {t.consentLink}
-          </a>
-        </span>
+        {t.positionOptions.map((o) => <option key={o} value={o}>{o}</option>)}
+      </select></div>
+      <div><label htmlFor={`${id}-experience`} className="mb-1.5 block text-sm font-medium">{t.experience}</label><input id={`${id}-experience`} name="experience" maxLength={300} className={inputCls} /></div>
+      <div><label htmlFor={`${id}-message`} className="mb-1.5 block text-sm font-medium">{t.message}</label><textarea id={`${id}-message`} name="message" rows={3} maxLength={1000} className={inputCls} /></div>
+      <label htmlFor={`${id}-consent`} className="flex min-h-11 items-start gap-2 text-left text-sm leading-relaxed text-muted-foreground">
+        <input id={`${id}-consent`} type="checkbox" name="consent" required className="mt-0.5 h-5 w-5 shrink-0 accent-primary" />
+        <span>{t.consent}{" "}<a href={lang === "en" ? "/en/privacy" : "/privacy"} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2 hover:opacity-80">{t.consentLink}</a></span>
       </label>
+      </fieldset>
 
       {state === "error" && (
         <p role="alert" className="text-sm text-destructive">{error}</p>
@@ -178,10 +186,10 @@ export function CareersForm({ lang = "th" }: { lang?: Lang }) {
       <button
         type="submit"
         disabled={state === "sending"}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
       >
         {state === "sending" ? (
-          <><Loader2 className="h-4 w-4 animate-spin" /> {t.sending}</>
+          <><Loader2 className="h-4 w-4 motion-safe:animate-spin" /> {t.sending}</>
         ) : (
           <><Send className="h-4 w-4" /> {t.submit}</>
         )}
