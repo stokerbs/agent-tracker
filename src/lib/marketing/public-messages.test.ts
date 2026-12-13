@@ -16,7 +16,8 @@ describe("marketing global error boundary messages", () => {
     const messages = marketingMessagesForPath(path);
     const html = renderToStaticMarkup(createElement(NextIntlClientProvider, {
       locale: "th", messages, timeZone: "Asia/Bangkok", onError,
-    } as ComponentProps<typeof NextIntlClientProvider>, createElement(ErrorBoundary, { error: new Error("test boundary"), reset: vi.fn() })));
+      children: createElement(ErrorBoundary, { error: new Error("test boundary"), reset: vi.fn() }),
+    } as ComponentProps<typeof NextIntlClientProvider>));
     expect(onError).not.toHaveBeenCalled();
     expect(html).toContain(title);
     expect(html).toContain(reset);

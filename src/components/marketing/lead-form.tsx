@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Send, CheckCircle2, Loader2 } from "lucide-react";
+import { Send, CheckCircle2, Loader2, LockKeyhole } from "lucide-react";
 import { track } from "@/lib/marketing/analytics";
 import { getAttribution } from "@/lib/marketing/attribution";
 import { PRIVACY_PATH } from "@/lib/marketing/privacy-notice";
@@ -17,6 +17,7 @@ const COPY = {
     name: "ชื่อหรือชื่อเล่น (ไม่บังคับ)", category: "ประเภทบริการ", choose: "— เลือกประเภทบริการ —",
     channel: "ช่องทางที่สะดวกให้ติดต่อกลับ", phone: "หมายเลขโทรศัพท์", line: "LINE ID", whatsapp: "หมายเลข WhatsApp พร้อมรหัสประเทศ", email: "อีเมล", wechat: "WeChat ID",
     objective: "เป้าหมายที่ต้องการปรึกษาโดยย่อ", timeframe: "วันที่สะดวกให้เริ่มงาน (ไม่บังคับ)",
+    contactPrivacy: "เล่าเฉพาะเป้าหมายโดยย่อ ไม่ส่งเอกสาร ภาพถ่าย หลักฐาน หรือข้อมูลส่วนตัวของบุคคลอื่นในการปรึกษาครั้งแรก",
     privacy: "สำหรับการปรึกษาครั้งแรก โปรดระบุเพียงเป้าหมายโดยย่อ ไม่ส่งเอกสารระบุตัวตน ภาพถ่าย หลักฐาน หรือข้อมูลส่วนตัวของบุคคลอื่น ทีมงานจะอธิบายขั้นตอนรับข้อมูลเพิ่มเติมเมื่อเหมาะสม",
     consent: "ฉันอ่านนโยบายความเป็นส่วนตัวแล้ว และยินยอมให้ใช้ข้อมูลที่ให้ไว้เพื่อตอบการปรึกษานี้ ตาม", consentLink: "นโยบายความเป็นส่วนตัว",
     submit: "ขอรับคำปรึกษาส่วนตัว", sending: "กำลังส่ง…", successTitle: "ได้รับคำขอปรึกษาแล้ว", successBody: "โปรดเก็บหมายเลขอ้างอิงนี้ ทีมงานจะติดต่อกลับผ่านช่องทางที่คุณเลือก", refLabel: "หมายเลขอ้างอิง",
@@ -26,6 +27,7 @@ const COPY = {
     name: "Name or nickname (optional)", category: "Service category", choose: "— Select a service —",
     channel: "Preferred contact channel", phone: "Phone number", line: "LINE ID", whatsapp: "WhatsApp number with country code", email: "Email address", wechat: "WeChat ID",
     objective: "Brief consultation objective", timeframe: "Preferred start date (optional)",
+    contactPrivacy: "Describe only your objective. Do not send third-party identity documents, photographs, evidence or private records.",
     privacy: "For an initial consultation, describe only your objective. Do not send third-party identity documents, photographs, evidence or private records. Our team will explain any further information needed through an appropriate intake process.",
     consent: "I have read the Privacy Policy and consent to the use of the information I provide to respond to this consultation, under the", consentLink: "Privacy Policy",
     submit: "Request a private consultation", sending: "Sending…", successTitle: "Consultation request received", successBody: "Please keep this reference. Our team will respond through your selected contact channel.", refLabel: "Reference",
@@ -35,6 +37,7 @@ const COPY = {
     name: "姓名或昵称（选填）", category: "服务类别", choose: "— 请选择服务 —",
     channel: "希望的联系渠道", phone: "电话号码", line: "LINE ID", whatsapp: "WhatsApp 号码（含国家代码）", email: "电子邮箱", wechat: "微信号",
     objective: "咨询目标简述", timeframe: "希望开始的日期（选填）",
+    contactPrivacy: "初次咨询请勿提供他人的身份信息、私人记录、证件、照片或证据材料。",
     privacy: "初次咨询只需简述目标。请勿填写他人的身份信息、私人记录，也不要发送身份证件、照片或证据材料。确认服务范围与授权后，我们会说明适当的后续资料接收流程。",
     consent: "我已阅读隐私说明，并同意为回复本次咨询而处理我提供的信息。详情请见", consentLink: "隐私政策",
     submit: "预约保密咨询", sending: "提交中…", successTitle: "已收到您的咨询", successBody: "请保存此参考编号，我们会通过您选择的渠道联系您。", refLabel: "参考编号",
@@ -43,12 +46,13 @@ const COPY = {
 } as const;
 
 /** Initial consultation only. Existing endpoints and CRM source remain intact. */
-export function LeadForm({ lang = "th", defaultCaseType, chineseIntake = false }: { lang?: Lang; defaultCaseType?: string; chineseIntake?: boolean }) {
+export function LeadForm({ lang = "th", defaultCaseType, chineseIntake = false, appearance = "default" }: { lang?: Lang; defaultCaseType?: string; chineseIntake?: boolean; appearance?: "default" | "contact" }) {
   const t = COPY[lang];
+  const contactAppearance = appearance === "contact";
   const id = useId();
   const path = usePathname() ?? "";
   const [category, setCategory] = useState<ConsultationCategory | "">(() => consultationCategory(path, defaultCaseType));
-  const [channel, setChannel] = useState<ConsultationChannel>(lang === "zh" ? "wechat" : lang === "en" ? "whatsapp" : "line");
+  const [channel, setChannel] = useState<ConsultationChannel>(lang === "zh" ? contactAppearance ? "email" : "wechat" : lang === "en" ? "whatsapp" : "line");
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [error, setError] = useState("");
   const [leadRef, setLeadRef] = useState("");
@@ -62,10 +66,11 @@ export function LeadForm({ lang = "th", defaultCaseType, chineseIntake = false }
   const measured = useRef(false);
   const completed = useRef(false);
   const successHeading = useRef<HTMLHeadingElement>(null);
-  const channels: ConsultationChannel[] = lang === "zh" ? ["wechat", "email"] : lang === "en" ? ["whatsapp", "email", "phone", "line"] : ["line", "phone", "email", "whatsapp"];
+  const channels: ConsultationChannel[] = lang === "zh" ? contactAppearance ? ["email", "wechat"] : ["wechat", "email"] : lang === "en" ? ["whatsapp", "email", "phone", "line"] : ["line", "phone", "email", "whatsapp"];
   const busy = state === "sending";
-  const inputCls = "min-h-11 w-full rounded-lg border border-border bg-background/60 px-3.5 py-3 text-base outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background";
-  const labelCls = "mb-1.5 block text-sm font-medium";
+  const inputCls = `${contactAppearance ? "dp-contact-control " : ""}min-h-11 w-full rounded-lg border border-border bg-background/60 px-3.5 py-3 text-base outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background`;
+  const labelCls = `${contactAppearance ? "dp-contact-label " : ""}mb-1.5 block text-sm font-medium`;
+  const channelLabel = (key: ConsultationChannel) => key === "phone" ? (lang === "th" ? "โทรศัพท์" : lang === "zh" ? "电话" : "Phone") : key === "email" ? (lang === "th" ? "อีเมล" : lang === "zh" ? "电子邮箱" : "Email") : key === "wechat" ? (lang === "zh" ? "微信" : "WeChat") : key === "line" ? "LINE" : "WhatsApp";
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -135,7 +140,7 @@ export function LeadForm({ lang = "th", defaultCaseType, chineseIntake = false }
   }
 
   if (state === "done") return (
-    <div role="status" aria-live="polite" className="rounded-xl border border-primary/40 bg-primary/5 p-6 text-center">
+    <div role="status" aria-live="polite" className={`${contactAppearance ? "dp-contact-success " : ""}rounded-xl border border-primary/40 bg-primary/5 p-6 text-center`}>
       <CheckCircle2 className="mx-auto h-10 w-10 text-primary" aria-hidden="true" />
       <h3 ref={successHeading} tabIndex={-1} className="mt-3 font-serif text-lg font-bold outline-none">{t.successTitle}</h3>
       <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">{t.successBody}</p>
@@ -144,21 +149,40 @@ export function LeadForm({ lang = "th", defaultCaseType, chineseIntake = false }
   );
 
   return (
-    <form onSubmit={onSubmit} aria-busy={busy} aria-describedby={`${id}-notice`} className="mx-auto max-w-md space-y-4 text-left">
-      <p id={`${id}-notice`} className="text-sm leading-relaxed text-muted-foreground">{t.privacy}</p>
+    <form onSubmit={onSubmit} aria-busy={busy} aria-describedby={`${id}-notice`} className={contactAppearance ? "dp-contact-form space-y-6 text-left" : "mx-auto max-w-md space-y-4 text-left"}>
+      {contactAppearance ? (
+        <div id={`${id}-notice`} role="note" className="dp-contact-notice">
+          <LockKeyhole className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <p className="text-sm leading-relaxed">{t.contactPrivacy}</p>
+        </div>
+      ) : <p id={`${id}-notice`} className="text-sm leading-relaxed text-muted-foreground">{t.privacy}</p>}
       <p className="text-xs text-muted-foreground">{t.requiredNote}</p>
-      <fieldset disabled={busy} className="min-w-0 space-y-4">
+      <fieldset disabled={busy} className={`${contactAppearance ? "dp-contact-fields " : ""}min-w-0 space-y-4`}>
         <div><label htmlFor={`${id}-category`} className={labelCls}>{t.category}</label>
           <select id={`${id}-category`} name="caseType" required value={category} onChange={(e) => setCategory(e.target.value as ConsultationCategory)} className={inputCls}>
             <option value="" disabled>{t.choose}</option>
             {(Object.keys(CONSULTATION_CATEGORIES) as ConsultationCategory[]).map((key) => <option key={key} value={key}>{categoryLabel(key, lang)}</option>)}
           </select>
         </div>
-        <div><label htmlFor={`${id}-channel`} className={labelCls}>{t.channel}</label>
-          <select id={`${id}-channel`} name="contactChannel" value={channel} onChange={(e) => setChannel(e.target.value as ConsultationChannel)} className={inputCls}>
-            {channels.map((key) => <option key={key} value={key}>{key === "phone" ? t.phone : key === "email" ? t.email : key === "wechat" ? "微信 WeChat" : key === "line" ? "LINE" : "WhatsApp"}</option>)}
-          </select>
-        </div>
+        {contactAppearance ? (
+          <fieldset className="dp-contact-channels">
+            <legend className={labelCls}>{t.channel}</legend>
+            <div className="dp-contact-channel-options">
+              {channels.map((key) => (
+                <label key={key} htmlFor={`${id}-channel-${key}`} data-selected={channel === key} className="dp-contact-channel">
+                  <input id={`${id}-channel-${key}`} className="dp-contact-channel-radio" type="radio" name="contactChannel" value={key} checked={channel === key} onChange={() => setChannel(key)} />
+                  <span>{channelLabel(key)}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ) : (
+          <div><label htmlFor={`${id}-channel`} className={labelCls}>{t.channel}</label>
+            <select id={`${id}-channel`} name="contactChannel" value={channel} onChange={(e) => setChannel(e.target.value as ConsultationChannel)} className={inputCls}>
+              {channels.map((key) => <option key={key} value={key}>{key === "phone" ? t.phone : key === "email" ? t.email : key === "wechat" ? "微信 WeChat" : key === "line" ? "LINE" : "WhatsApp"}</option>)}
+            </select>
+          </div>
+        )}
         <div><label htmlFor={`${id}-contact`} className={labelCls}>{t[channel]}</label>
           <input key={channel} id={`${id}-contact`} name="contact" required minLength={2} maxLength={channel === "email" ? 120 : 60} type={channel === "email" ? "email" : channel === "phone" || channel === "whatsapp" ? "tel" : "text"} inputMode={channel === "email" ? "email" : channel === "phone" || channel === "whatsapp" ? "tel" : "text"} autoComplete={channel === "email" ? "email" : channel === "phone" || channel === "whatsapp" ? "tel" : "off"} autoCapitalize="none" spellCheck={false} className={inputCls} />
         </div>
@@ -168,17 +192,26 @@ export function LeadForm({ lang = "th", defaultCaseType, chineseIntake = false }
         <div><label htmlFor={`${id}-timeframe`} className={labelCls}>{t.timeframe}</label>
           <input id={`${id}-timeframe`} name="preferredStart" type="date" className={`${inputCls} min-w-0`} />
         </div>
-        <div><label htmlFor={`${id}-name`} className={labelCls}>{t.name}</label>
-          <input id={`${id}-name`} name="name" maxLength={80} autoComplete="nickname" className={inputCls} />
-        </div>
+        {contactAppearance ? (
+          <details className="dp-contact-optional">
+            <summary className="cursor-pointer text-sm font-medium">{t.name}</summary>
+            <div className="mt-3"><label htmlFor={`${id}-name`} className={labelCls}>{t.name}</label>
+              <input id={`${id}-name`} name="name" maxLength={80} autoComplete="nickname" className={inputCls} />
+            </div>
+          </details>
+        ) : (
+          <div><label htmlFor={`${id}-name`} className={labelCls}>{t.name}</label>
+            <input id={`${id}-name`} name="name" maxLength={80} autoComplete="nickname" className={inputCls} />
+          </div>
+        )}
         <div className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true"><label htmlFor={`${id}-website`}>Website</label><input id={`${id}-website`} type="text" name="website" tabIndex={-1} autoComplete="off" /></div>
-        <div className="flex min-h-11 items-start gap-2.5 text-sm leading-relaxed text-muted-foreground">
+        <div className={`${contactAppearance ? "dp-contact-consent " : ""}flex min-h-11 items-start gap-2.5 text-sm leading-relaxed text-muted-foreground`}>
           <input id={`${id}-consent`} type="checkbox" name="consent" required className="mt-1 h-5 w-5 shrink-0 accent-primary" />
           <label htmlFor={`${id}-consent`}>{t.consent}{" "}<a href={PRIVACY_PATH[lang]} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">{t.consentLink}</a></label>
         </div>
       </fieldset>
-      {state === "error" && <p id={`${id}-error`} role="alert" className="rounded-lg border border-destructive/40 p-3 text-sm text-destructive">{error}</p>}
-      <button type="submit" disabled={busy} aria-describedby={state === "error" ? `${id}-error` : undefined} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 font-semibold leading-relaxed text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60">
+      {state === "error" && <p id={`${id}-error`} role="alert" className={`${contactAppearance ? "dp-contact-error " : ""}rounded-lg border border-destructive/40 p-3 text-sm text-destructive`}>{error}</p>}
+      <button type="submit" disabled={busy} aria-describedby={state === "error" ? `${id}-error` : undefined} className={`${contactAppearance ? "dp-contact-submit " : ""}inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 font-semibold leading-relaxed text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60`}>
         {busy ? <><Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />{t.sending}</> : <><Send className="h-4 w-4 shrink-0" aria-hidden="true" />{t.submit}</>}
       </button>
     </form>

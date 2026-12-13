@@ -6,7 +6,8 @@ import { Breadcrumb } from "@/components/marketing/breadcrumb";
 import { WeChatCta } from "@/components/marketing/zh/wechat-cta";
 import { ZhContactLinks } from "@/components/marketing/zh/contact-links";
 import { ZhPageView } from "@/components/marketing/zh/zh-page-view";
-import { ZhIntakeForm } from "@/components/marketing/zh/zh-intake-form";
+import { ContactExperience } from "@/components/marketing/contact-experience";
+import "../contact-design.css";
 import { ZhPartnerForm } from "@/components/marketing/zh/zh-partner-form";
 import { PrintButton } from "@/components/marketing/zh/zh-company-profile";
 import { ZH_COMPANY } from "@/lib/marketing/zh/company";
@@ -38,8 +39,8 @@ export function ZhMarketingPage({ page, articles = [] }: { page: ZhPage; article
       <ZhPageView page={path} service={page.service} kind={page.kind} />
       <ZhServiceJsonLd page={page} url={`${BASE}${path}`} />
 
-      {/* Hero */}
-      <section className="dp-hero dp-scanline relative border-b border-border/60">
+      {/* Contact uses the shared premium consultation layout. Other registry pages keep their presentation. */}
+      {isContact ? <ContactExperience lang="zh" /> : <section className="dp-hero dp-scanline relative border-b border-border/60">
         <div className="mx-auto max-w-5xl px-4 pb-14 pt-10">
           <Breadcrumb items={[{ name: "首页", href: "/zh" }, { name: page.kind === "location" ? "服务地区" : page.kind === "service" ? "服务" : "了解我们", href: page.kind === "location" ? "/zh#coverage" : page.kind === "service" ? "/zh#services" : "/zh/about" }, { name: page.h1 }]} />
           <div className="mt-8 max-w-3xl">
@@ -67,22 +68,9 @@ export function ZhMarketingPage({ page, articles = [] }: { page: ZhPage; article
                 </>
               )}
             </div>
-            {isContact && <div className="mt-5"><ZhContactLinks showIntake={false} /></div>}
           </div>
         </div>
-      </section>
-
-      {/* Contact: intake form */}
-      {isContact && (
-        <section id="intake" className="border-t border-border/60 bg-card/30 scroll-mt-24">
-          <div className="mx-auto max-w-3xl px-4 py-16">
-            <SectionHeading eyebrow="Consultation · 初步咨询" title="预约初步咨询" sub="只需选择服务、留下邮箱或微信，并简述咨询目的。首次咨询无需上传照片、证件或案件材料。" />
-            <div className="mt-10">
-              <ZhIntakeForm />
-            </div>
-          </div>
-        </section>
-      )}
+      </section>}
 
       {/* Body sections */}
       {page.sections.length > 0 && (

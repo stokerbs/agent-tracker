@@ -67,7 +67,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
       <AttributionCapture />
       {/* Floating chrome never prints (e.g. the sample report saved as PDF). */}
-      <div className="print:hidden">
+      <div className="dp-floating-chrome print:hidden">
         <ContactFab />
         <AssistantWidget />
         <StickyContactBar />
