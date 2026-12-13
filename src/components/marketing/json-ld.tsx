@@ -104,13 +104,15 @@ export function businessJsonLd(lang: "th" | "en", facts: typeof FACTS = FACTS) {
       { "@type": "ContactPoint", contactType: "customer service", url: CONTACT.whatsappUrl, availableLanguage: ["en"] },
     ],
     sameAs: SAME_AS,
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: facts.confirmed.reviews.rating,
-      reviewCount: String(facts.confirmed.reviews.count),
-      bestRating: "5",
-      worstRating: "1",
-    },
+    ...(lang === "th" ? {
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: facts.confirmed.reviews.rating,
+        reviewCount: String(facts.confirmed.reviews.count),
+        bestRating: "5",
+        worstRating: "1",
+      },
+    } : {}),
   };
 }
 

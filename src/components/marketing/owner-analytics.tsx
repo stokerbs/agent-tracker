@@ -12,31 +12,35 @@ const key = "dp-site-analytics-v1";
 const duration = 180 * 86400;
 const copy = {
   th: {
-    ask: "ให้ Detective Pulse ใช้คุกกี้ Google Analytics เพิ่มเติมเพื่อวัดการเข้าชมและการกดปุ่มติดต่อไหม",
-    scope: "ตัวเลือกนี้มีผลเฉพาะการวัดผลเพิ่มเติม เปลี่ยนได้ที่ท้ายหน้า",
-    yes: "อนุญาต", no: "ปฏิเสธ", settings: "ตั้งค่าการวัดผลเพิ่มเติม", privacy: "ความเป็นส่วนตัว",
+    ask: "ให้ Detective Pulse ใช้คุกกี้ Google Analytics เพิ่มเติมเพื่อวัดการเข้าชม การกดติดต่อ และการส่งคำขอสำเร็จไหม",
+    stats: "เฉพาะสถิติ", ads: "สถิติและวัดผลโฆษณา",
+    scope: "ตัวเลือกวัดผลโฆษณาอนุญาตคุกกี้และการส่งรหัสคลิกให้ Google เพื่อวัดผล โดยไม่ใช้ทำโฆษณาเฉพาะบุคคล ระบบเพิ่มเติมนี้ไม่ส่งเนื้อหาแบบฟอร์ม เปลี่ยนได้ที่ท้ายหน้า",
+    no: "ปฏิเสธ", settings: "ตั้งค่าการวัดผลเพิ่มเติม", privacy: "ความเป็นส่วนตัว",
   },
   en: {
-    ask: "Allow Detective Pulse to use additional Google Analytics cookies to measure visits and contact clicks?",
-    scope: "This choice only covers the additional analytics. Change it in the footer.",
-    yes: "Allow", no: "Decline", settings: "Additional analytics settings", privacy: "Privacy",
+    ask: "Allow additional Google Analytics cookies to measure visits, contact clicks and successful requests?",
+    stats: "Analytics only", ads: "Analytics and ad measurement",
+    scope: "Ad measurement allows advertising cookies and shares click IDs with Google to measure results, without ad personalization. This additional measurement excludes form contents. Change your choice in the footer.",
+    no: "Decline", settings: "Additional analytics settings", privacy: "Privacy",
   },
   "zh-CN": {
-    ask: "是否允许 Detective Pulse 使用额外的 Google Analytics Cookie 来统计访问量和联系按钮的点击次数？",
-    scope: "此选项仅适用于额外的网站分析。您可在页脚更改设置。",
-    yes: "允许", no: "拒绝", settings: "额外的网站分析设置", privacy: "隐私政策",
+    ask: "是否允许使用额外的 Google Analytics Cookie 来统计访问、联系点击和成功提交的咨询？",
+    stats: "仅统计", ads: "统计及广告效果衡量",
+    scope: "广告效果衡量允许使用广告 Cookie 并向 Google 发送点击标识符，不用于个性化广告。这项额外统计不包含表单内容。可在页脚更改选择。",
+    no: "拒绝", settings: "额外的网站分析设置", privacy: "隐私政策",
   },
 };
 
-type Choice = "yes" | "no";
+// Existing analytics-only choices never grant either additional permission.
+type Choice = "yes" | "no" | "stats" | "ads";
 // A failed preference write must not reactivate a stale opt-in on this page.
-let declinedInMemory = false;
+let localOnly: Choice | null = null;
 
 function readChoice(): Choice | null {
-  if (declinedInMemory) return "no";
+  if (localOnly) return localOnly;
   try {
     const [value, until] = (localStorage.getItem(key) ?? "").split(":");
-    if ((value === "yes" || value === "no") && Number(until) > Date.now()) return value;
+    if ((value === "yes" || value === "no" || value === "stats" || value === "ads") && Number(until) > Date.now()) return value;
   } catch { /* Blocked storage means no prior permission. */ }
   return null;
 }
@@ -44,7 +48,20 @@ function readChoice(): Choice | null {
 // The legacy container has its own click listeners and lead events. Use a
 // separate blank document so automatic form/link measurement can't observe
 // page inputs or replay that data layer. No additional tags before opt-in.
-function startMeasurement() {
+function startMeasurement(choice: Exclude<Choice, "no">) {
+  const ads = choice === "ads";
+  // Never inspect arbitrary query values or recover earlier identifiers from storage.
+  // Keep a single well-formed click parameter on the initial consented page view.
+  function landingSuffix() {
+    if (!ads) return "";
+    const query = new URLSearchParams(location.search);
+    const names = ["gclid", "gbraid", "wbraid"].filter(k => query.has(k));
+    if (names.length !== 1) return "";
+    const [name] = names;
+    const values = query.getAll(name);
+    if (values.length !== 1 || !/^[A-Za-z0-9_-]{20,256}$/.test(values[0]) || /^\d+$/.test(values[0])) return "";
+    return "?" + name + "=" + values[0];
+  }
   const frame = document.createElement("iframe");
   // Keep a nonzero viewport so GA4 does not auto-record a full scroll at load.
   frame.width = "1";
@@ -60,15 +77,20 @@ function startMeasurement() {
     if (args.length) queue.push(arguments);
   }
   tag("consent", "default", {
-    analytics_storage: "granted", ad_storage: "denied",
-    ad_user_data: "denied", ad_personalization: "denied",
+    analytics_storage: "granted", ad_storage: ads ? "granted" : "denied",
+    ad_user_data: ads ? "granted" : "denied", ad_personalization: "denied",
   });
   tag("set", {
     send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
-    cookie_prefix: "dpowner", cookie_domain: "none", cookie_expires: duration, cookie_update: false,
+    cookie_prefix: ads ? "dpownerads" : "dpowner", cookie_domain: "none", cookie_expires: duration, cookie_update: false,
     page_location: "https://detectivepulse.com/", page_referrer: "", page_title: "Detective Pulse",
   });
   tag("js", new Date());
+  tag("config", id, {
+    send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
+    page_location: "https://detectivepulse.com/" + landingSuffix(),
+    page_title: "Detective Pulse", page_referrer: "",
+  });
 
   frame.addEventListener("load", () => {
     const target = frame.contentWindow as (Window & { dataLayer?: IArguments[] }) | null;
@@ -77,13 +99,14 @@ function startMeasurement() {
     const script = target.document.createElement("script");
     script.async = true;
     script.referrerPolicy = "no-referrer";
-    script.src = "https://www.googletagmanager.com/gtm.js?id=" + id;
+    script.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
     target.document.head.appendChild(script);
   }, { once: true });
   frame.src = "/dp-insights.html";
   document.body.appendChild(frame);
 
   let last = "";
+  let initial = true;
   function page() {
     const path = location.pathname;
     const lang = marketingLanguageForPath(path);
@@ -97,19 +120,27 @@ function startMeasurement() {
     };
   }
   function click(event: MouseEvent) {
-    if (!event.isTrusted || !(event.target instanceof Element)) return;
+    if (readChoice() !== choice || !event.isTrusted || !(event.target instanceof Element)) return;
     const anchor = event.target.closest("a[href]");
     const channel = channelForHref(anchor?.getAttribute("href"));
     if (channel) tag("event", "contact_click", { ...page(), channel });
   }
+  function confirmed() {
+    if (choice !== "yes" && readChoice() === choice) tag("event", "generate_lead", page());
+  }
+  document.addEventListener("dp-owner-lead-confirmed", confirmed);
   document.addEventListener("click", click, true);
   return {
     view() {
-      if (last === location.pathname) return;
+      if (readChoice() !== choice || last === location.pathname) return;
       last = location.pathname;
-      tag("event", "page_view", page());
+      const params = page();
+      if (initial) params.page_location += landingSuffix();
+      initial = false;
+      tag("event", "page_view", params);
     },
     stop() {
+      document.removeEventListener("dp-owner-lead-confirmed", confirmed);
       document.removeEventListener("click", click, true);
       if (frame.contentDocument && frame.contentWindow) Reflect.set(frame.contentWindow, "ga-disable-" + id, true);
       frame.remove();
@@ -147,28 +178,25 @@ export function OwnerAnalytics() {
   }, []);
 
   useEffect(() => {
-    if (!footer || choice !== "yes") return;
-    const meter = startMeasurement();
+    if (!footer || !choice || choice === "no") return;
+    const meter = startMeasurement(choice);
     measurement.current = meter;
     return () => { measurement.current = undefined; meter?.stop(); };
   }, [footer, choice]);
   useEffect(() => {
-    if (choice === "yes") measurement.current?.view();
+    if (choice && choice !== "no") measurement.current?.view();
   }, [choice, footer, path]);
 
   if (!footer) return null;
   function choose(value: Choice) {
     try {
       localStorage.setItem(key, value + ":" + (Date.now() + duration * 1000));
-      declinedInMemory = false;
+      localOnly = null;
     } catch {
-      declinedInMemory = value === "no";
-      // If the store is full, still try to remove an obsolete permission.
-      if (declinedInMemory) {
-        try { localStorage.removeItem(key); } catch { /* Keep the in-memory refusal. */ }
-      }
+      localOnly = "no";
+      try { localStorage.removeItem(key); } catch { /* Current document takes precedence. */ }
     }
-    setChoice(value);
+    setChoice(localOnly ?? value);
     setEdit(false);
   }
   const form = (
@@ -180,8 +208,8 @@ export function OwnerAnalytics() {
           <a href={(lang === "th" ? "" : lang === "en" ? "/en" : "/zh") + "/privacy"} className="underline">{t.privacy}</a>
         </p>
       </div>
-      <div className="flex gap-2">
-        {(["no", "yes"] as const).map(value => (
+      <div className="flex flex-wrap gap-2">
+        {(["no", "stats", "ads"] as const).map(value => (
           <button type="button" key={value} onClick={() => choose(value)} aria-pressed={choice === value}
             className="min-h-11 rounded-lg border border-border px-4 font-medium hover:bg-muted aria-pressed:bg-muted">
             {t[value]}

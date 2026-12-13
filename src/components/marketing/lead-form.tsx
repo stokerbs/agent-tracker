@@ -138,6 +138,14 @@ export function LeadForm({ lang = "th", defaultCaseType }: { lang?: Lang; defaul
         track({ event: "lead_submitted", case_type: caseType, locale: lang, lead_ref: data.leadRef, page: currentPage() });
         setState("done");
         form.reset();
+        // Signal only an acknowledged request. The consent-gated listener gets no form data.
+        if (typeof data.leadRef === "string" && data.leadRef.trim() && fd.get("website") === "") {
+          try {
+            document.dispatchEvent(new Event("dp-owner-lead-confirmed"));
+          } catch {
+            // Measurement must never change the successful form response.
+          }
+        }
         return;
       }
       setState("error");
