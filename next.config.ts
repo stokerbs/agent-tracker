@@ -57,6 +57,21 @@ const nextConfig: NextConfig = {
         has: [{ type: "host", value: MARKETING_HOST }],
         headers: [{ key: "Content-Security-Policy", value: buildCsp(CSP_MARKETING_EXTRA) }],
       },
+      // Only the empty measurement document can be framed by its own origin.
+      {
+        source: "/dp-insights.html",
+        has: [{ type: "host", value: MARKETING_HOST }],
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Content-Security-Policy", value: [
+            "default-src 'none'", "frame-ancestors 'self'", "base-uri 'none'", "form-action 'none'",
+            "style-src 'unsafe-inline'", "script-src https://www.googletagmanager.com",
+            "connect-src https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
+            "img-src https://*.google-analytics.com",
+          ].join("; ") },
+        ],
+      },
       // Index ONLY the marketing host (detectivepulse.com). Every other host —
       // the private app on .app, vercel previews, localhost — gets noindex so
       // the "unlisted" tool stays out of search. (Reliable config-level header;

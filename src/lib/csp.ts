@@ -39,7 +39,11 @@ export const CSP_MARKETING_EXTRA: Record<string, string[]> = {
   "connect-src": ["https://www.googletagmanager.com", "https://www.google-analytics.com", "https://*.google-analytics.com", "https://*.analytics.google.com", "https://googleads.g.doubleclick.net", "https://google.com", "https://www.google.com", "https://connect.facebook.net", "https://www.facebook.com"],
   "img-src": ["https://www.google-analytics.com", "https://googleads.g.doubleclick.net", "https://www.facebook.com"],
   // Overrides (not extends) the base 'none' — needed for GTM's <noscript> iframe fallback.
-  "frame-src": ["https://www.googletagmanager.com"],
+  "frame-src": [
+    "https://www.googletagmanager.com",
+    "https://detectivepulse.com/dp-insights.html",
+    "https://www.detectivepulse.com/dp-insights.html",
+  ],
 };
 
 export function buildCsp(extra?: Record<string, string[]>): string {

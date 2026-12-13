@@ -1,3 +1,4 @@
+import { OwnerAnalytics } from "@/components/marketing/owner-analytics";
 import Link from "next/link";
 import { Crosshair } from "lucide-react";
 import { ContactFab } from "@/components/marketing/contact-fab";
@@ -59,6 +60,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
+        <OwnerAnalytics />
         <main>{children}</main>
 
         {/* Footer */}
@@ -74,6 +76,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                 © {new Date().getFullYear()} · Since {FACTS.confirmed.foundingYear} · นักสืบเอกชนมืออาชีพ
               </p>
               <SiteFooterLinks />
+              <div id="dp-analytics-settings" className="w-full print:hidden" />
               <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-primary/80">
                 {"// End of file — all case data confidential"}
               </p>
