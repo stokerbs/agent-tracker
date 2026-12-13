@@ -1,11 +1,9 @@
 import "server-only";
 
 import { createServiceClient } from "@/lib/supabase/server";
-import { IMAGES_PER_RUN_MAX, IMAGES_PER_RUN_MIN, PILLARS, STUDIO_SETTINGS_ID } from "@/lib/studio/constants";
-import { SOCIAL_PLATFORMS, TARGET_DURATIONS, type SocialPlatform } from "@/lib/studio/types";
+import { STUDIO_SETTINGS_ID } from "@/lib/studio/constants";
 import type {
   ApprovalRules,
-  AutopilotSettings,
   BrandVoice,
   MediaPrefs,
   PillarConfig,
@@ -33,21 +31,6 @@ export const DEFAULT_PILLARS: PillarConfig[] = [
 
 export const DEFAULT_PRIVACY_RULES: PrivacyRules = { denylist: [], custom_patterns: [], strict_mode: false };
 export const DEFAULT_APPROVAL_RULES: ApprovalRules = { require_privacy_safe: true, allow_override: true };
-export const DEFAULT_AUTOPILOT: AutopilotSettings = {
-  enabled: false,
-  days: [1, 4],
-  platforms: ["facebook", "instagram"],
-  pillar_mode: "rotate",
-  pillar: null,
-  target_seconds: 30,
-  // One image per shot plus the cover: 6 shots is the usual plan, and this is a ceiling, not a target.
-  images_per_run: 7,
-  auto_publish: true,
-  publish_on_review_required: false,
-  allow_unsupported_claims: false,
-  max_runs_per_week: 3,
-  video_format: "template",
-};
 
 export const DEFAULT_SOCIAL_CONNECTIONS: SocialConnections = {
   ayrshare: { checked_at: null, active: [], display_names: {} },
@@ -90,33 +73,6 @@ function normaliseApproval(v: unknown): ApprovalRules {
   };
 }
 
-/**
- * Autopilot config gates a fully automatic public post, so nothing is trusted
- * from jsonb: booleans are coerced strictly (a stray "no" string must not read
- * as true), enums are whitelisted and numbers are clamped.
- */
-export function normaliseAutopilot(v: unknown): AutopilotSettings {
-  const raw = (v && typeof v === "object" ? v : {}) as Partial<AutopilotSettings>;
-  const bool = (x: unknown, fallback: boolean) => (typeof x === "boolean" ? x : fallback);
-  const days = Array.isArray(raw.days) ? raw.days.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6) : [];
-  const platforms = Array.isArray(raw.platforms) ? raw.platforms.filter((p): p is SocialPlatform => SOCIAL_PLATFORMS.includes(p as SocialPlatform)) : [];
-  const num = (x: unknown, fallback: number, lo: number, hi: number) => (typeof x === "number" && Number.isFinite(x) ? Math.max(lo, Math.min(hi, Math.round(x))) : fallback);
-  return {
-    enabled: bool(raw.enabled, DEFAULT_AUTOPILOT.enabled),
-    days: days.length ? Array.from(new Set(days)).sort() : DEFAULT_AUTOPILOT.days,
-    platforms: platforms.length ? Array.from(new Set(platforms)) : DEFAULT_AUTOPILOT.platforms,
-    pillar_mode: raw.pillar_mode === "fixed" ? "fixed" : "rotate",
-    pillar: PILLARS.includes(raw.pillar as (typeof PILLARS)[number]) ? (raw.pillar as AutopilotSettings["pillar"]) : null,
-    target_seconds: (TARGET_DURATIONS as readonly number[]).includes(raw.target_seconds as number) ? raw.target_seconds! : DEFAULT_AUTOPILOT.target_seconds,
-    images_per_run: num(raw.images_per_run, DEFAULT_AUTOPILOT.images_per_run, IMAGES_PER_RUN_MIN, IMAGES_PER_RUN_MAX),
-    auto_publish: bool(raw.auto_publish, DEFAULT_AUTOPILOT.auto_publish),
-    publish_on_review_required: bool(raw.publish_on_review_required, DEFAULT_AUTOPILOT.publish_on_review_required),
-    allow_unsupported_claims: bool(raw.allow_unsupported_claims, DEFAULT_AUTOPILOT.allow_unsupported_claims),
-    max_runs_per_week: num(raw.max_runs_per_week, DEFAULT_AUTOPILOT.max_runs_per_week, 1, 14),
-    video_format: raw.video_format === "storyteller" || raw.video_format === "alternate" ? raw.video_format : "template",
-  };
-}
-
 function normaliseSocial(v: unknown): SocialConnections {
   const raw = (v && typeof v === "object" ? v : {}) as Partial<{ ayrshare: Partial<SocialConnections["ayrshare"]>; defaults: Partial<SocialConnections["defaults"]> }>;
   return {
@@ -127,7 +83,11 @@ function normaliseSocial(v: unknown): SocialConnections {
 
 async function loadSettings(strict: boolean): Promise<StudioSettingsRow> {
   const svc = createServiceClient();
-  const { data, error } = await svc.from("studio_settings").select("*").eq("id", STUDIO_SETTINGS_ID).maybeSingle();
+  const { data, error } = await svc
+    .from("studio_settings")
+    .select("id, default_language, default_platforms, ai_provider, ai_model, knowledge_prefs, social_connections, updated_by, created_at, updated_at, brand_voice, pillars, privacy_rules, approval_rules, media_prefs")
+    .eq("id", STUDIO_SETTINGS_ID)
+    .maybeSingle();
   if (error) {
     console.error("[studio:settings] load failed:", error.message);
     if (strict) throw new Error(`studio settings unavailable: ${error.message}`);
@@ -141,7 +101,6 @@ async function loadSettings(strict: boolean): Promise<StudioSettingsRow> {
     ai_model: row?.ai_model ?? null,
     knowledge_prefs: row?.knowledge_prefs ?? {},
     social_connections: normaliseSocial(row?.social_connections),
-    autopilot: normaliseAutopilot(row?.autopilot),
     updated_by: row?.updated_by ?? null,
     created_at: row?.created_at ?? new Date(0).toISOString(),
     updated_at: row?.updated_at ?? new Date(0).toISOString(),

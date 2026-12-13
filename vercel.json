@@ -40,16 +40,8 @@
       "schedule": "*/30 * * * *"
     },
     {
-      "path": "/api/cron/studio-autopilot",
-      "schedule": "10 19 * * *"
-    },
-    {
       "path": "/api/cron/studio-motion-hook",
       "schedule": "*/5 * * * *"
-    },
-    {
-      "path": "/api/cron/studio-autopilot-publish",
-      "schedule": "*/15 * * * *"
     }
   ]
 }
