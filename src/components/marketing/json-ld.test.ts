@@ -17,7 +17,7 @@ describe("businessJsonLd", () => {
     expect(b).not.toHaveProperty("award");
     expect(walk(b)).toEqual([]);
     expect(b["@id"]).toBe("https://detectivepulse.com/#business");
-    expect(b.aggregateRating.reviewCount).toBe(String(FACTS.confirmed.reviews.count));
+    expect(b.aggregateRating?.reviewCount).toBe(String(FACTS.confirmed.reviews.count));
   });
   it("carries the confirmed founder and team size, localised, and omits founder when unknown", () => {
     const th = businessJsonLd("th") as { founder?: { name: string; jobTitle: string }; numberOfEmployees: { value: number } };

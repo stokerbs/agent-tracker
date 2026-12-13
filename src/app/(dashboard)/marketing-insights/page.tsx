@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OverviewLink } from "@/app/(marketing-readonly)/marketing-insights/ai/access";
 import { Users, MessageSquare, UserPlus, FileText, CheckCircle2, ExternalLink, Target } from "lucide-react";
 import { requireRole } from "@/lib/auth";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
@@ -138,6 +139,8 @@ export default async function MarketingInsightsPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-4 p-4 sm:p-6">
       <PageHeader title="ภาพรวมการตลาด & สุขภาพเว็บ" description="ลูกค้าที่เข้ามา · บริการที่คนสนใจ · สถานะ SEO/คุณภาพเว็บ — จาก detectivepulse.com" />
+
+      <OverviewLink />
 
       {/* Overview */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
