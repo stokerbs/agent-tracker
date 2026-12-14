@@ -1,0 +1,104 @@
+/* Only the launcher opts into the app palette. Keep duty and board controls intact. */
+.field-surface:has(.field-launch) {
+  --background: inherit; --foreground: inherit; --card: inherit; --popover: inherit;
+  --primary: inherit; --muted-foreground: inherit; --border: inherit; --ring: inherit;
+  background:hsl(var(--background)); color:hsl(var(--foreground));
+}
+.field-surface:has(.field-launch) > .field-banner {display:none}
+.field-surface .field-body:has(.field-launch) {
+  width:100%; max-width:930px;
+  padding:clamp(16px,3.6vw,34px) clamp(14px,4vw,38px) calc(90px + env(safe-area-inset-bottom));
+}
+.field-launch {container-type:inline-size}
+.fh-title,.fh-title p,.fh-title>span,.fh-role,.fh-heading,.fh-status {display:flex;align-items:center}
+.fh-title {justify-content:space-between;gap:10px;margin-bottom:16px}
+.fh-title p {gap:7px; font-weight:650;font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:hsl(var(--primary))}
+.fh-title h1 {font-size:clamp(25px,6cqi,32px);letter-spacing:-.5px;line-height:1.4;font-weight:650;margin-top:4px}
+.fh-title>span {gap:7px;font-size:14px;color:hsl(var(--muted-foreground));font-weight:500}
+.fh-title>span svg {color:hsl(var(--primary))}
+.fh-hero {
+  isolation:isolate; position:relative; overflow:hidden;
+  background:radial-gradient(ellipse 63% 140% at 90% -16%,#e8ad4938,transparent 70%),linear-gradient(110deg,#19273e 0%,#101927 53%,#0d1421);
+  border:1px solid #826536; border-radius:22px;
+  box-shadow:inset 0 1px 0 #ffffff0c,0 9px 26px #03050c12; color:#fbf7ed;
+  min-height:clamp(166px,43cqi,228px);display:flex;align-items:center;
+}
+.fh-hero:after {
+  position:absolute;content:"";inset:0;z-index:-2;
+  background:linear-gradient(90deg,#dcb36818 1px,transparent 1px),linear-gradient(#dcb36818 1px,transparent 1px);
+  background-size:32px 32px; mask-image:linear-gradient(90deg,transparent 14%,#000);
+}
+.fh-contours {
+  position:absolute;inset:-95% -35% -70% 26%;z-index:-1;transform:rotate(-24deg);opacity:.54;
+  background:repeating-radial-gradient(ellipse at 56% 60%,transparent 0 9px,#daac633d 9.5px 10px,transparent 10.5px 12px);
+  mask-image:linear-gradient(110deg,transparent 15%,#000 52%,#000 76%,transparent);
+}
+.fh-compass {
+  position:absolute;right:clamp(6px,3cqi,32px);width:clamp(106px,39cqi,212px);height:auto;
+  top:50%;translate:0 -50%;filter:drop-shadow(0 9px 13px #03061170);z-index:-1;
+}
+.fh-identity {width:56%;padding:19px 0 19px clamp(15px,5cqi,36px);overflow-wrap:anywhere}
+.fh-role {gap:6px;color:#efc277;font-size:13px;font-weight:500}
+.fh-role svg {flex-shrink:0}
+.fh-identity h2 {font-size:clamp(20px,5.6cqi,31px);line-height:1.4;font-weight:620;margin:8px 0 2px;letter-spacing:-.35px}
+.fh-code {color:#c9d1dc;font:13px/1.5 var(--font-mono);letter-spacing:.08em}
+.fh-status {
+  --dot:#c7d0dc;gap:7px;margin-top:14px;width:fit-content;max-width:100%;
+  font-size:12px;line-height:1.5;font-weight:550;padding:5px 10px;border-radius:15px;
+  color:var(--dot);background:color-mix(in srgb,var(--dot) 10%,transparent);
+}
+.fh-status:before {content:"";height:7px;width:7px;flex-shrink:0;border-radius:100%;background:var(--dot)}
+.fh-status[data-status-kind="online"] {--dot:#7be5bc}
+.fh-status[data-status-kind="moving"] {--dot:#9dddfb}
+.fh-status[data-status-kind="idle"] {--dot:#ffcb77}
+.fh-status[data-status-kind="emergency"] {--dot:#ffafa1}
+.fh-heading {font-size:17px;font-weight:600;margin:24px 0 13px;gap:15px}
+.fh-heading:after {content:"";height:1px;flex:1;background:hsl(var(--border))}
+.fh-grid {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(9px,3cqi,16px)}
+.fh-tool {
+  grid-column:span 2; position:relative;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;
+  padding:15px 4px;min-height:clamp(98px,30cqi,118px);border-radius:17px;
+  background:linear-gradient(155deg,#ffffff06,transparent 54%),hsl(var(--card));
+  border:1px solid hsl(var(--border)/.78);box-shadow:var(--pulse-shadow);
+  font-size:clamp(13px,3.9cqi,16px);font-weight:550;line-height:1.45;text-align:center;overflow-wrap:anywhere;
+}
+.fh-tool:nth-child(7):nth-last-child(2),.fh-tool:nth-child(8):last-child {grid-column:span 3}
+.fh-tool[data-feature] {
+  border-color:hsl(var(--primary)/.75);
+  background:linear-gradient(143deg,hsl(var(--primary)/.16),transparent),hsl(var(--card));
+}
+.fh-tool span {
+  display:grid;place-items:center;border-radius:15px;width:clamp(43px,13cqi,52px);aspect-ratio:1;
+  color:var(--fh-tone);background:color-mix(in srgb,currentColor 10%,transparent);
+  border:1px solid color-mix(in srgb,currentColor 22%,transparent);
+}
+html:not(.dark) .fh-tool span {color:color-mix(in srgb,var(--fh-tone) 63%,#132137)}
+.fh-tool[data-icon="briefcase"] span {--fh-tone:#f69d62}
+.fh-tool[data-icon="clock"] span,.fh-tool[data-icon="folder-lock"] span {--fh-tone:#77c7ef}
+.fh-tool[data-icon="receipt"] span,.fh-tool[data-icon="wallet"] span {--fh-tone:#66d7ad}
+.field-surface:has(.field-launch) .field-tabs {background:hsl(var(--popover)/.97);border-color:hsl(var(--border))}
+.field-surface:has(.field-launch) .field-tabs a {position:relative;min-width:0;min-height:64px;justify-content:center;font-size:12px}
+.field-surface:has(.field-launch) .field-tabs [aria-current]:before {
+  content:"";position:absolute;top:0;height:3px;width:30px;background:hsl(var(--primary));border-radius:0 0 4px 4px;
+}
+@container (min-width:610px) {
+  .fh-tool {flex-direction:row;justify-content:flex-start;text-align:left;gap:14px;padding:16px 20px;min-height:96px}
+  .fh-tool span {flex-shrink:0;width:46px}
+  .fh-identity {width:60%}
+}
+@media (hover:hover) {
+  .fh-tool:hover {border-color:hsl(var(--primary)/.75);background-color:hsl(var(--popover))}
+}
+@keyframes fieldNeedle {0%{transform:rotate(-58deg)}52%{transform:rotate(11deg)}79%{transform:rotate(-4deg)}100%{transform:rotate(0)}}
+@keyframes fieldLift {from {opacity:.4;translate:0 8px} to {opacity:1;translate:0 0}}
+@media (prefers-reduced-motion:no-preference) {
+  .fh-needle {transform-origin:100px 100px;animation:fieldNeedle 1.4s cubic-bezier(.25,.65,.35,1) both}
+  .fh-tool {animation:fieldLift .32s ease-out var(--fh-delay) backwards;transition:scale .14s,border-color .2s,background-color .2s}
+  .fh-tool span {transition:transform .22s}
+  .fh-tool:hover span {transform:translateY(-2px)}
+  .fh-tool:active {scale:.96}
+}
+@media (prefers-reduced-motion:reduce) {
+  .field-surface:has(.field-launch) .field-tabs a {transition:none}
+}

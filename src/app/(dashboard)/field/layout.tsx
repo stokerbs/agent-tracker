@@ -18,9 +18,9 @@ export default async function FieldLayout({
   const profile = await requireProfile();
 
   return (
-    <div className="theme-tactical -mx-4 -my-4 min-h-[calc(100vh-3.5rem)] bg-background text-foreground sm:-mx-6 sm:-my-6 lg:-mx-7 lg:-my-7">
+    <div className="field-surface theme-tactical -mx-4 -my-4 min-h-[calc(100vh-3.5rem)] bg-background text-foreground sm:-mx-6 sm:-my-6 lg:-mx-7 lg:-my-7">
       {/* Classification strip */}
-      <div className="border-t-2 border-primary/80 bg-popover">
+      <div className="field-banner border-t-2 border-primary/80 bg-popover">
         <div className="mx-auto flex max-w-md items-center justify-between px-4 py-1.5 font-mono text-[10px] tracking-[0.15em] text-primary">
           <span>{t("classification.banner")}</span>
           <span className="flex items-center gap-1 text-muted-foreground">
@@ -30,7 +30,7 @@ export default async function FieldLayout({
         </div>
       </div>
 
-      <div className="mx-auto max-w-md px-4 pb-24 pt-4">{children}</div>
+      <div className="field-body mx-auto max-w-md px-4 pb-24 pt-4">{children}</div>
 
       <FieldTabBar role={profile.role} />
     </div>
