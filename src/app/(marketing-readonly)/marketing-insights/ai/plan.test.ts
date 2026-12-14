@@ -10,7 +10,7 @@ vi.mock("next/headers", () => ({headers:mock.headers}));
 vi.mock("next/navigation", () => ({notFound: () => { throw Error("hidden"); }}));
 vi.mock("next-intl/server", () => ({getLocale:mock.locale}));
 vi.mock("@/lib/auth", () => ({requireRole:mock.role}));
-vi.mock("@/lib/security/pin-status", () => ({userHasPin:mock.pin}));
+vi.mock("./reviews", () => ({pinRequired:mock.pin,reviewKey:()=>"",getReviews:vi.fn()}));
 vi.mock("@/components/layout/app-lock", () => ({
   AppLockProvider: ({children}: {children: React.ReactNode}) => children,
 }));
@@ -30,7 +30,7 @@ beforeEach(() => {
   vi.stubEnv("DP_MARKETING_PLAN_V1",encode(sample));
   mock.headers.mockResolvedValue(new Headers({host:"detectivepulse.app"}));
   mock.locale.mockResolvedValue("th");
-  mock.role.mockResolvedValue({id:"fixture",role:"admin"});
+  mock.role.mockResolvedValue({id:"fixture",role:"admin",is_active:true});
   mock.pin.mockResolvedValue(true);
 });
 afterEach(() => { vi.unstubAllEnvs(); vi.resetAllMocks(); });
@@ -111,4 +111,12 @@ it("renders read-only markup in both locales without actions or scripts", async 
     expect(html.match(/href="/g)).toHaveLength(1);
     expect(html).toContain('href="/marketing-insights"');
   }
+});
+
+it("does not show information to disabled administrators or when the PIN lookup fails",async()=>{
+  mock.role.mockResolvedValueOnce({id:"fixture",role:"admin",is_active:false});
+  await expect(Page()).rejects.toThrow("hidden");
+  expect(mock.pin).not.toHaveBeenCalled();
+  mock.pin.mockRejectedValueOnce(Error("unavailable"));
+  await expect(Page()).rejects.toThrow("hidden");
 });

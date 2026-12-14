@@ -5,7 +5,7 @@ import { today, type Plan } from "./plan";
 const box = "overflow-hidden rounded-2xl border border-border bg-card";
 const small = "text-xs leading-relaxed text-muted-foreground";
 
-export function MarketingPanel({plan, en}: {plan: Plan; en: boolean}) {
+export function MarketingPanel({plan, en, embedded=false}: {plan: Plan; en: boolean; embedded?:boolean}) {
   const i = en ? 1 : 0;
   const t = (th: string, english: string) => en ? english : th;
   const now = Date.now();
@@ -15,6 +15,7 @@ export function MarketingPanel({plan, en}: {plan: Plan; en: boolean}) {
   }).format(now);
   return (
     <div className="mx-auto max-w-5xl space-y-5 pb-8 text-foreground">
+      {!embedded && <>
       <Link href="/marketing-insights" prefetch={false} className="inline-flex min-h-10 items-center text-sm text-muted-foreground hover:text-foreground">← Marketing Insights</Link>
       <header className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#111318] p-5 text-white sm:p-7">
         <div className="absolute inset-y-5 left-0 w-1 rounded-r bg-rose-500" />
@@ -36,6 +37,7 @@ export function MarketingPanel({plan, en}: {plan: Plan; en: boolean}) {
             <div className="mt-1 text-xl font-semibold tabular-nums">{value}</div></div>)}
         </div>
       </header>
+      </>}
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <section className={box}>
           <div className="p-4">

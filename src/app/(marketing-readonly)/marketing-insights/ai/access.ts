@@ -23,8 +23,9 @@ export async function enabledHere() {
 export async function OverviewLink() {
   if (!(await enabledHere()) || !decodePlan(process.env.DP_MARKETING_PLAN_V1)) return null;
   const en = (await getLocale()) === "en";
+  const reviews = !!process.env.DP_MARKETING_REVIEW_PUBLIC_KEY;
   return createElement(Link, {
     href: "/marketing-insights/ai", prefetch: false,
     className: "block rounded-xl border border-rose-500/30 bg-card px-4 py-3 text-sm font-medium hover:border-rose-400",
-  }, en ? "AI Marketing · Team and daily schedule →" : "AI Marketing · ทีมการตลาดและตารางงานวันนี้ →");
+  }, reviews ? (en ? "AI Marketing · Results and approvals →" : "AI Marketing · ผลงานและศูนย์อนุมัติ →") : en ? "AI Marketing · Team and daily schedule →" : "AI Marketing · ทีมการตลาดและตารางงานวันนี้ →");
 }
