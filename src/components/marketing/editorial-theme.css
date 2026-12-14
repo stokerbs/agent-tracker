@@ -73,3 +73,132 @@
   }
 }
 @media(prefers-reduced-motion:reduce) { .dp-editorial *, .dp-editorial *::before, .dp-editorial *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* Clip without creating a nested scroll container for sticky navigation and view timelines. */
+.theme-detective:has(.dp-editorial) { overflow: clip; }
+
+/* The signature replaces the short rule, never the logo. Keep its original line box. */
+.dp-editorial .dp-home-hero .dp-home-hero-eyebrow::after,
+.dp-editorial.dp-editorial-service .dp-editorial-service-hero .dp-editorial-eyebrow::after,
+.dp-editorial .dp-article-masthead .dp-article-eyebrow > span {
+  height: 22px;
+  margin-block: -10.5px;
+  width: clamp(54px, 8vw, 94px);
+  background: center / 100% 100% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 94 22' preserveAspectRatio='none'%3E%3Cpath d='M0 12H24L28 8L32 12H38L43 1L48 21L53 9L56 12H89' fill='none' stroke='%23edc277' stroke-width='1.4' stroke-linejoin='round'/%3E%3Ccircle cx='91' cy='12' r='2.3' fill='%23ffda8b'/%3E%3C/svg%3E");
+}
+
+@keyframes dp-pulse-trace {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes dp-pulse-city {
+  from { transform: scale(1.075); }
+  to { transform: scale(1); }
+}
+@keyframes dp-pulse-light {
+  0%, 100% { opacity: 0; }
+  40% { opacity: 1; }
+  from { transform: translateX(-12%); }
+  to { transform: translateX(12%); }
+}
+@keyframes dp-pulse-menu {
+  from { transform: translateY(-6px); opacity: .65; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes dp-pulse-rule {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .dp-home-hero-eyebrow::after,
+  .dp-editorial-service-hero .dp-editorial-eyebrow::after,
+  .dp-article-eyebrow > span {
+    animation: dp-pulse-trace 1.25s .12s cubic-bezier(.35,.05,.35,1) backwards;
+  }
+
+  /* Clip the photo alone. Text and contact controls stay in place from first paint. */
+  .dp-home-hero-image, .dp-article-masthead-media { overflow: hidden; }
+  .dp-home-hero-photo, .dp-editorial-service-photo img, .dp-article-cover {
+    transform-origin: 70% 60%;
+    animation: dp-pulse-city 4.6s cubic-bezier(.15,.45,.26,1);
+  }
+  .dp-home-hero-image::after, .dp-editorial-service-photo::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: min(80%, 840px);
+    background: radial-gradient(ellipse at 56% 57%, #ffb75a42, transparent 55%);
+    pointer-events: none;
+    opacity: 0;
+    animation: dp-pulse-light 3.6s .2s ease-in-out;
+  }
+  .dp-editorial-service-photo::before { z-index: 1; }
+  .dp-editorial-mobile-menu { animation: dp-pulse-menu .2s ease-out; }
+
+  .dp-editorial-desktop-nav > a { position: relative; }
+  .dp-editorial-desktop-nav > a::after, .dp-home-service-card::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: #e7bf75;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .36s ease-out;
+    pointer-events: none;
+  }
+  .dp-editorial-desktop-nav > a:is(:hover,:focus-visible)::after,
+  .dp-home-service-card:is(:hover,:focus-visible,:active)::after { transform: scaleX(1); }
+  .dp-editorial-home .dp-home-service-photo {
+    transition: transform .65s cubic-bezier(.2,.65,.3,1), filter .35s;
+  }
+  .dp-home-service-card:is(:hover,:focus-visible,:active) .dp-home-service-photo {
+    transform: scale(1.06);
+  }
+  .dp-home-service-more svg, .dp-home-journey-arrow, .dp-home-cta-arrow,
+  .dp-article-toc-list svg, .dp-editorial-service-related a svg {
+    transition: transform .25s ease-out;
+  }
+  .dp-editorial a:is(:hover,:focus-visible,:active) :is(.dp-home-service-more svg,.dp-home-journey-arrow,.dp-home-cta-arrow),
+  .dp-article-toc-list a:is(:hover,:focus-visible) svg,
+  .dp-editorial-service-related a:is(:hover,:focus-visible) svg {
+    transform: translateX(4px);
+  }
+  .dp-editorial-primary, .dp-editorial-secondary, .dp-editorial-menu-button {
+    transition: scale .14s ease-out;
+  }
+  .dp-editorial-primary:active, .dp-editorial-secondary:active,
+  .dp-editorial-menu-button:active { scale: .975; }
+
+  @supports (animation-timeline: view()) and (animation-range: entry 100%) {
+    .dp-home-section-eyebrow::after, .dp-editorial-service-section-heading > span,
+    .dp-editorial-service-ruled-title::after {
+      transform-origin: left;
+      animation: dp-pulse-rule linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 32%;
+    }
+  }
+
+  /* Measure the article body itself, excluding the cover, suggestions and footer. */
+  @supports (timeline-scope: --dp-reading) and (animation-range: contain) {
+    .theme-detective:has(.dp-editorial-article) { timeline-scope: --dp-reading; }
+    .dp-editorial-article .dp-article-prose {
+      view-timeline-name: --dp-reading;
+      view-timeline-inset: 90px 80px;
+    }
+    .theme-detective:has(.dp-editorial-article) .dp-site-header::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 3px;
+      pointer-events: none;
+      background: linear-gradient(90deg, #b78842, #ffda8a);
+      transform-origin: left;
+      animation: dp-pulse-rule linear both;
+      animation-timeline: --dp-reading;
+      animation-range: contain 0% contain 100%;
+    }
+  }
+}
