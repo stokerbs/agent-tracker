@@ -13,6 +13,7 @@ import { FACTS, responseTimeNote } from "@/lib/marketing/facts";
 import { SampleReport } from "@/components/marketing/sample-report";
 import { CaseStudies } from "@/components/marketing/case-studies";
 import type { MarketingServicePage } from "@/lib/marketing/pages";
+import { EditorialServiceHero, EditorialServiceSections, EditorialServiceProcess, EditorialServiceDeliverables, EditorialServiceRelated } from "@/components/marketing/editorial-service";
 
 export interface RelatedLink { href: string; title: string }
 
@@ -65,6 +66,78 @@ export function ServicePage({ page, related }: { page: MarketingServicePage; rel
   const primaryIsWa = page.lang === "en";
   const process = page.process ?? t.defaultProcess;
 
+  // Local editorial service preview. Info/location pages retain the original
+  // renderer below; registry copy, metadata, process and form contracts stay intact.
+  if (page.kind === "service") {
+    return (
+      <div className="dp-editorial dp-editorial-service" data-service-lang={page.lang}>
+        <ServiceJsonLd page={page} url={`${CONTACT.siteUrl}${path}`} />
+        <EditorialServiceHero
+          title={page.h1}
+          eyebrow={page.eyebrow}
+          intro={page.intro}
+          breadcrumb={<Breadcrumb items={[{ name: t.home, href: homeHref }, crumb, { name: page.h1 }]} />}
+          actions={<>
+            <a href="#contact" className="dp-editorial-primary">{t.formCta} <ArrowRight className="h-4 w-4" /></a>
+            <a href="#service-details" className="dp-editorial-secondary">{page.lang === "en" ? "Service details" : "รายละเอียดบริการ"}<ArrowRight className="h-4 w-4" /></a>
+          </>}
+          contacts={<>
+            {primaryIsWa ? <TrackedLink href={CONTACT.whatsappUrl} placement="hero"><WhatsAppIcon />{t.waCta}</TrackedLink> : <TrackedLink href={CONTACT.lineUrl} placement="hero"><LineIcon />{t.lineCta}</TrackedLink>}
+            <TrackedLink href={CONTACT.phoneTel} placement="hero"><PhoneCall />{t.callCta} {CONTACT.phoneDisplay}</TrackedLink>
+            <TrackedLink href={CONTACT.mailto} placement="hero"><Mail />{t.emailCta}</TrackedLink>
+          </>}
+        />
+
+        <EditorialServiceSections sections={page.sections} />
+        {page.sampleReport && <SampleReport lang={page.lang} />}
+        {page.caseStudies && <CaseStudies lang={page.lang} />}
+
+        <EditorialServiceProcess title={t.process} eyebrow={t.cardTitle} process={process}>
+          {page.deliverables && <EditorialServiceDeliverables title={t.deliverables} items={page.deliverables}>
+            <Link href={pricingHref}>{page.lang === "en" ? "How pricing works" : "ดูโครงสร้างราคา"}<ArrowRight className="h-4 w-4" /></Link>
+          </EditorialServiceDeliverables>}
+        </EditorialServiceProcess>
+
+        <section className="dp-editorial-service-case-notes">
+          <div className="dp-editorial-wrap dp-editorial-service-case-notes-inner">
+            <div>
+              <span><ShieldCheck className="h-3.5 w-3.5" />{t.since} {FACTS.confirmed.foundingYear}</span>
+              <span>{FACTS.confirmed.closedCases.toLocaleString("en-US")}+ {t.cases}</span>
+              <span>{FACTS.confirmed.reviews.rating}★ {t.rating}</span>
+            </div>
+            {page.priceNote && <p>{page.priceNote}</p>}
+            {responseTimeNote(page.lang) && <p>{responseTimeNote(page.lang)}</p>}
+          </div>
+        </section>
+
+        {page.faq.length > 0 && <div className="dp-editorial-service-faq"><Faq items={page.faq} eyebrow={t.faqEyebrow} title={t.faq} /></div>}
+        <EditorialServiceRelated title={t.related} items={related} />
+
+        <section id="contact" className="dp-editorial-service-consultation">
+          <div className="dp-editorial-wrap dp-editorial-service-consultation-inner">
+            <div>
+              <p className="dp-editorial-eyebrow">{t.ctaEyebrow}</p>
+              <h2>{t.ctaTitle}</h2>
+              <p className="dp-editorial-service-consultation-intro">{t.ctaSub}</p>
+              <div className="dp-editorial-service-contact-links">
+                {primaryIsWa ? <>
+                  <TrackedLink href={CONTACT.whatsappUrl} placement="contact_section"><WhatsAppIcon />WhatsApp</TrackedLink>
+                  <TrackedLink href={CONTACT.lineUrl} placement="contact_section"><LineIcon />LINE</TrackedLink>
+                </> : <>
+                  <TrackedLink href={CONTACT.lineUrl} placement="contact_section"><LineIcon />LINE</TrackedLink>
+                  <TrackedLink href={CONTACT.whatsappUrl} placement="contact_section"><WhatsAppIcon />WhatsApp</TrackedLink>
+                </>}
+                <TrackedLink href={CONTACT.phoneTel} placement="contact_section"><PhoneCall />{CONTACT.phoneDisplay}</TrackedLink>
+                <Link href={contactHref}>{page.lang === "en" ? "All contact options" : "ช่องทางทั้งหมด"}<ArrowRight /></Link>
+              </div>
+            </div>
+            <LeadForm lang={page.lang} defaultCaseType={page.caseType} />
+          </div>
+        </section>
+      </div>
+    );
+  }
+
   return (
     <>
       <ServiceJsonLd page={page} url={`${CONTACT.siteUrl}${path}`} />
@@ -95,7 +168,7 @@ export function ServicePage({ page, related }: { page: MarketingServicePage; rel
               <CornerTicks />
               <div className="flex items-center justify-between">
                 <h2 className="font-serif text-lg font-bold">{t.cardTitle}</h2>
-                <FileTag>{page.kind === "service" ? "Service" : page.kind === "location" ? "Area" : "Info"}</FileTag>
+                <FileTag>{page.kind === "location" ? "Area" : "Info"}</FileTag>
               </div>
               <ol className="mt-4 space-y-2.5 text-sm">
                 {process.slice(0, 5).map((p, i) => (

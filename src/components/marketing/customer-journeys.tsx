@@ -44,21 +44,16 @@ export function CustomerJourneys({ lang }: { lang: Lang }) {
   const t = COPY[lang];
   const icons = [UserRound, BriefcaseBusiness, Scale];
   return (
-    <section aria-labelledby={`journeys-${lang}`} className="border-y border-border/60 bg-card/30">
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:py-10">
-        <h2 id={`journeys-${lang}`} className="font-serif text-xl font-bold sm:text-2xl">{t.title}</h2>
-        <div className="mt-5 grid gap-3 md:grid-cols-3">
+    <section aria-labelledby={`journeys-${lang}`} className="dp-home-journeys dp-editorial-ivory">
+      <div className="dp-editorial-wrap">
+        <h2 id={`journeys-${lang}`} className="sr-only">{t.title}</h2>
+        <div className="dp-home-journey-grid">
           {t.cards.map((card, index) => {
             const Icon = icons[index];
-            return <Link key={card.href} href={card.href} className="group rounded-xl border border-border bg-background/60 p-4 transition-colors hover:border-primary/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
-              <div className="flex items-start gap-3">
-                <Icon aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-                <div className="min-w-0">
-                  <h3 className="text-base font-semibold leading-relaxed group-hover:text-primary">{card.title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{card.text}</p>
-                </div>
-                <ArrowRight aria-hidden className="ml-auto mt-1 h-4 w-4 shrink-0 text-primary" />
-              </div>
+            return <Link key={card.href} href={card.href} className="dp-home-journey">
+              <Icon className="dp-home-journey-icon" strokeWidth={1.2} aria-hidden />
+              <div><h3>{card.title}</h3><p>{card.text}</p></div>
+              <ArrowRight className="dp-home-journey-arrow" aria-hidden />
             </Link>;
           })}
         </div>
@@ -70,8 +65,8 @@ export function CustomerJourneys({ lang }: { lang: Lang }) {
 /** Keeps the established /#areas and /en#areas backlinks meaningful. */
 export function ServiceAreas({ lang }: { lang: Lang }) {
   const t = COPY[lang];
-  return <section id="areas" className="scroll-mt-24 border-t border-border/60">
-    <div className="mx-auto max-w-5xl px-4 py-10">
+  return <section id="areas" className="dp-home-areas scroll-mt-24 border-t border-border/60">
+    <div className="dp-editorial-wrap py-10">
       <h2 className="font-serif text-2xl font-bold">{t.areas}</h2>
       <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">{t.coverage}</p>
       <div className="mt-5 flex flex-wrap gap-3">

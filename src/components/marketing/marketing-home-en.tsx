@@ -1,3 +1,5 @@
+import "./editorial-home.css";
+import { HomeSectionHeading as SectionHeading, HomeServiceCard, HomeProcess } from "@/components/marketing/editorial-home";
 import { CustomerJourneys, ServiceAreas } from "@/components/marketing/customer-journeys";
 import Link from "next/link";
 import Image from "next/image";
@@ -5,7 +7,7 @@ import {
   Search, HeartCrack, Wallet, MapPin, Smartphone, UserSearch, ShieldCheck, ClipboardCheck,
   PhoneCall, ArrowRight, PlayCircle, Crosshair, Fingerprint,
 } from "lucide-react";
-import { Eyebrow, SectionHeading, FileTag, Stamp, CornerTicks } from "@/components/marketing/ui";
+import { Eyebrow, FileTag, Stamp, CornerTicks } from "@/components/marketing/ui";
 import { DetectiveHero } from "@/components/marketing/detective-hero";
 import { ArticleCover } from "@/components/marketing/article-cover";
 import { Faq } from "@/components/marketing/faq";
@@ -13,7 +15,6 @@ import { LeadForm } from "@/components/marketing/lead-form";
 import { MarketingJsonLd } from "@/components/marketing/json-ld";
 import { LineIcon, WhatsAppIcon, FacebookIcon } from "@/components/marketing/brand-icons";
 import { TrackedLink } from "@/components/marketing/tracked-link";
-import { LawfulScope } from "@/components/marketing/lawful-scope";
 import { getMarketingPageEN } from "@/lib/marketing/content";
 import { getServicePage } from "@/lib/marketing/pages";
 import { FAQ_EN } from "@/lib/marketing/faq";
@@ -22,10 +23,10 @@ import { CONTACT } from "@/lib/marketing/contact";
 const YOUTUBE_URL = CONTACT.youtubeUrl;
 
 export const SERVICES: { slug: string; label: string; blurb: string; Icon: typeof Search }[] = [
-  { slug: "cheating-spouse-investigator", label: "Cheating Spouse", blurb: "Discuss a relationship concern and the limits of a lawful inquiry.", Icon: HeartCrack },
-  { slug: "asset-investigation", label: "Asset Investigation", blurb: "Review public records and authorised documents for possible asset leads.", Icon: Wallet },
-  { slug: "background-check", label: "Background Check", blurb: "Check specific claims against public or authorised sources.", Icon: UserSearch },
-  { slug: "find-missing-person", label: "Find a Person", blurb: "Discuss lawful options for locating a missing person or reconnecting with family.", Icon: MapPin },
+  { slug: "cheating-spouse-investigator", label: "Cheating Spouse", blurb: "Understand a relationship concern with discreet investigation in Thailand.", Icon: HeartCrack },
+  { slug: "asset-investigation", label: "Asset Investigation", blurb: "Trace asset information to help you plan your next step.", Icon: Wallet },
+  { slug: "background-check", label: "Background Check", blurb: "Check a person’s background before a relationship, appointment or transaction.", Icon: UserSearch },
+  { slug: "find-missing-person", label: "Find a Person", blurb: "Find missing people, reconnect with family or trace someone you have lost contact with.", Icon: MapPin },
   { slug: "cyber-investigation", label: "Cyber Investigation", blurb: "Social media, online fraud, and digital footprint investigations.", Icon: Smartphone },
   { slug: "mystery-shopper", label: "Mystery Shopper", blurb: "Audit your own service quality, sales process and staff performance as a customer sees them.", Icon: ClipboardCheck },
   { slug: "hire-a-private-detective", label: "Hire a Detective", blurb: "Services, process and pricing — how to hire a pro you can trust.", Icon: Search },
@@ -34,7 +35,7 @@ export const SERVICES: { slug: string; label: string; blurb: string; Icon: typeo
 const PROCESS = ["Discuss your case", "Agree on the price", "Pay the first instalment (50%)", "We begin the investigation", "Final payment before results are handed over"];
 
 const WHY = [
-  { Icon: ShieldCheck, title: "Discreet consultation", desc: "Start with a brief outline. Leave out names, photos and private documents." },
+  { Icon: ShieldCheck, title: "Discreet consultation", desc: "Speak directly with our team about a personal matter or business concern." },
   { Icon: Search, title: "Clear scope", desc: "Discuss what can be checked, how long it may take and what it may cost." },
   { Icon: MapPin, title: "Nationwide", desc: "We take on cases across the whole of Thailand." },
 ];
@@ -59,10 +60,12 @@ export function MarketingHomeEN() {
   const contact = getMarketingPageEN("contact");
 
   return (
-    <>
+    <div className="dp-editorial dp-editorial-home" data-editorial-home="en">
       <MarketingJsonLd faq={FAQ_EN} lang="en" />
       {/* Hero */}
       <DetectiveHero
+        editorial
+        lang="en"
         caseNo="CASE FILE №DP-∞"
         statusLabel="File Open"
         recLabel="REC"
@@ -70,11 +73,11 @@ export function MarketingHomeEN() {
         titleLead="Professional"
         titleAccent="Private Investigators"
         titleRest="in Thailand"
-        subtitle="Discuss a personal concern or a business decision in Thailand. Ask what can be verified lawfully and request a written quote."
+        subtitle="Private investigation for personal matters and business decisions across Thailand. Speak with our team about the information you need."
         ctas={[
           // International visitors rarely have LINE: WhatsApp leads, the form is second, LINE stays available.
           { href: CONTACT.whatsappUrl, label: "Chat on WhatsApp", icon: <WhatsAppIcon className="h-5 w-5" />, className: "bg-[#178741] font-semibold text-white", external: true },
-          { href: "#contact", label: "Request a free assessment", icon: <ArrowRight className="h-4 w-4 order-last" />, className: "bg-primary font-semibold text-primary-foreground" },
+          { href: "#contact", label: "Request a consultation", icon: <ArrowRight className="h-4 w-4 order-last" />, className: "bg-primary font-semibold text-primary-foreground" },
           { href: CONTACT.lineUrl, label: "LINE", icon: <LineIcon className="h-5 w-5" />, className: "border border-border font-medium hover:bg-muted", external: true },
         ]}
         tagline="// Relentless · discreet · nationwide"
@@ -83,47 +86,34 @@ export function MarketingHomeEN() {
 
       <CustomerJourneys lang="en" />
 
+      {/* Services — every existing offering remains available. */}
+      <section id="services" className="dp-home-services">
+        <div className="dp-editorial-wrap">
+          <SectionHeading eyebrow="OUR SERVICES" title="Our services" sub="Investigation services for personal and business matters." />
+          <div className="dp-home-service-grid">
+            {services.map((service, index) => <HomeServiceCard key={service.slug} href={service.href!} slug={service.slug} title={service.label} text={service.blurb} index={index} lang="en" />)}
+          </div>
+
+        </div>
+      </section>
+
+      <HomeProcess lang="en" steps={PROCESS} note="* If the client cancels after work has started, the deposit is non-refundable." />
+
+
       {/* Video */}
       <section className="mx-auto max-w-3xl px-4 py-16">
-        <SectionHeading eyebrow="Evidence Reel · Intro" title="About Detective Pulse" />
+        <SectionHeading eyebrow="ABOUT DETECTIVE PULSE" title="About Detective Pulse" />
         <a href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer" className="group relative mt-8 block overflow-hidden rounded-xl border border-border bg-card">
-          <CornerTicks />
           <Image src="/marketing/video-cover.png" alt="Detective Pulse intro video" width={600} height={369} sizes="(max-width: 768px) 100vw, 768px" className="h-auto w-full" />
           <span className="absolute inset-0 flex items-center justify-center bg-black/35 transition-colors group-hover:bg-black/45">
             <PlayCircle className="h-16 w-16 text-white drop-shadow-lg transition-transform group-hover:scale-110" />
           </span>
-          <span className="absolute left-3 top-3"><FileTag>REC ●</FileTag></span>
         </a>
-      </section>
-
-      {/* Services — case files */}
-      <section id="services" className="border-y border-border/60 bg-card/30">
-        <div className="mx-auto max-w-5xl px-4 py-16">
-          <SectionHeading eyebrow="Active Cases · Services" title="Our Services" />
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map((s, i) => (
-              <Link key={s.slug} href={s.href!} className="group relative overflow-hidden rounded-xl border border-border bg-card p-6 transition-all hover:-translate-y-1 hover:border-primary/50">
-                <CornerTicks />
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-primary transition-colors group-hover:border-primary/60">
-                    <s.Icon className="h-5 w-5" />
-                  </span>
-                  <FileTag>{`CASE ${String(i + 1).padStart(2, "0")}`}</FileTag>
-                </div>
-                <h3 className="mt-4 font-serif text-lg font-bold group-hover:text-primary">{s.label}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{s.blurb}</p>
-                <span className="mt-4 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-primary/80">
-                  Open file <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
       </section>
 
       {/* Why us — seals */}
       <section className="mx-auto max-w-5xl px-4 py-16">
-        <SectionHeading eyebrow="Credentials · Why us" title="Why Detective Pulse" />
+        <SectionHeading eyebrow="WHY DETECTIVE PULSE" title="Why Detective Pulse" />
         <div className="mt-10 grid gap-8 sm:grid-cols-3">
           {WHY.map((w) => (
             <div key={w.title} className="dp-reveal text-center">
@@ -137,35 +127,12 @@ export function MarketingHomeEN() {
         </div>
       </section>
 
-      {/* Lawful scope — the same boundary statement as the Chinese pages */}
-      <section className="mx-auto max-w-5xl px-4 pb-16">
-        <LawfulScope lang="en" />
-      </section>
-
-      {/* Process — evidence chain */}
-      <section className="border-y border-border/60 bg-card/30">
-        <div className="mx-auto max-w-3xl px-4 py-16">
-          <SectionHeading eyebrow="Protocol · How it works" title="How It Works" />
-          <ol className="relative mt-10 space-y-6 before:absolute before:left-[15px] before:top-2 before:h-[calc(100%-1rem)] before:w-px before:bg-border">
-            {PROCESS.map((step, i) => (
-              <li key={i} className="dp-reveal relative flex items-start gap-4">
-                <span className="z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-primary/50 bg-background font-mono text-sm font-semibold text-primary">
-                  {i + 1}
-                </span>
-                <span className="pt-1 leading-relaxed">{step}</span>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-8 text-center font-mono text-[11px] uppercase tracking-wider text-muted-foreground">* If the client cancels after work has started, the deposit is non-refundable.</p>
-        </div>
-      </section>
-
       <ServiceAreas lang="en" />
 
       {/* Articles — field notes */}
-      <section id="articles" className="border-t border-border/60 bg-card/30">
+      <section id="articles" className="dp-home-articles border-t border-border/60 bg-card/30">
         <div className="mx-auto max-w-5xl px-4 py-16">
-          <SectionHeading eyebrow="Field Notes · Guides" title="Articles &amp; Guides" sub="scroll →" />
+          <SectionHeading eyebrow="INSIGHTS & STORIES" title="Articles &amp; Guides" sub="scroll →" />
           <div className="mt-8 flex gap-4 overflow-x-auto pb-3 [scrollbar-width:thin] snap-x">
             {articles.map((p, i) => (
               <Link key={p!.slug} href={p!.href} className="group w-60 shrink-0 snap-start overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-primary/50">
@@ -186,15 +153,15 @@ export function MarketingHomeEN() {
 
       {/* FAQ */}
       <div className="border-t border-border/60">
-        <Faq items={FAQ_EN} eyebrow="Briefing · FAQ" title="Frequently Asked Questions" />
+        <Faq items={FAQ_EN} eyebrow="QUESTIONS & ANSWERS" title="Frequently Asked Questions" />
       </div>
 
       {/* Contact */}
-      <section id="contact" className="relative overflow-hidden border-t border-border/60 bg-card/30">
-        <Crosshair aria-hidden className="pointer-events-none absolute -left-8 bottom-0 h-64 w-64 text-primary/[0.04]" />
+      <section id="contact" className="dp-home-contact relative overflow-hidden border-t border-border/60 bg-card/30">
+
         <div className="relative mx-auto max-w-3xl px-4 py-20 text-center">
           <Stamp className="mb-6">Confidential</Stamp>
-          <SectionHeading eyebrow="Contact" title="Request a free initial consultation" sub="Leave your contact details or chat with us directly. Please omit other people's names, photos and documents." />
+          <SectionHeading eyebrow="PRIVATE CONSULTATION" title="Request a free initial consultation" sub="Leave your contact details or chat with us directly. Please omit other people's names, photos and documents." />
           <div className="mt-8">
             <LeadForm lang="en" />
           </div>
@@ -211,6 +178,6 @@ export function MarketingHomeEN() {
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

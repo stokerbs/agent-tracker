@@ -1,10 +1,12 @@
+import "./editorial-home.css";
+import { HomeSectionHeading as SectionHeading, HomeServiceCard, HomeProcess } from "@/components/marketing/editorial-home";
 import { CustomerJourneys } from "@/components/marketing/customer-journeys";
 import Link from "next/link";
 import {
   HeartCrack, Wallet, MapPin, UserSearch, Briefcase, Building2, ShieldCheck, Globe2, MessageSquareText,
   FileCheck2, Receipt, Lock, ArrowRight, Crosshair, Fingerprint, Star, CheckCircle2,
 } from "lucide-react";
-import { SectionHeading, FileTag, Stamp, CornerTicks } from "@/components/marketing/ui";
+import { FileTag, Stamp, CornerTicks } from "@/components/marketing/ui";
 import { DetectiveHero } from "@/components/marketing/detective-hero";
 import { StatBand } from "@/components/marketing/stat-band";
 import { Faq } from "@/components/marketing/faq";
@@ -41,13 +43,15 @@ export async function MarketingHomeZH() {
   const articles = (await getPublishedArticlesZh()).slice(0, 6);
   const h = ZH_HOME;
   return (
-    <>
+    <div className="dp-editorial dp-editorial-home" data-editorial-home="zh">
       <ZhPageView page="/zh" service="general" kind="home" />
       <ZhBusinessJsonLd />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", inLanguage: "zh-CN", mainEntity: FAQ_ZH_HOME.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }).replace(/</g, "\\u003c") }} />
 
       {/* 1 · Hero — who we are / what we do */}
       <DetectiveHero
+        editorial
+        lang="zh"
         caseNo="CASE FILE №DP-CN"
         statusLabel="File Open"
         recLabel="REC"
@@ -60,10 +64,25 @@ export async function MarketingHomeZH() {
           { href: "/zh/contact#intake", label: "预约初步咨询", icon: <ArrowRight className="h-4 w-4 order-last" />, className: "bg-primary font-semibold text-primary-foreground" },
           { href: "/zh/how-it-works", label: "了解流程", className: "border border-border font-medium hover:bg-muted" },
         ]}
+        additionalActions={<WeChatCta placement="hero" variant="secondary" className="dp-home-wechat-hero" />}
         tagline={h.hero.tagline}
         scrollLabel={h.hero.scrollLabel}
       />
       <CustomerJourneys lang="zh" />
+
+      {/* Services — every existing offering remains available. */}
+      <section id="services" className="dp-home-services">
+        <div className="dp-editorial-wrap">
+          <SectionHeading eyebrow="OUR SERVICES" title="我们的服务" sub="个人与企业调查、背景核实、寻人与商业尽职调查。" />
+          <div className="dp-home-service-grid">
+            {h.services.map((service, index) => <HomeServiceCard key={service.slug} href={`/zh/${service.slug}`} slug={service.slug} title={service.label} text={service.blurb} index={index} lang="zh" />)}
+          </div>
+          <p className="dp-home-service-overview">不确定属于哪一类？<Link href="/zh/private-investigator-thailand">查看服务总览 <ArrowRight size={15} aria-hidden /></Link></p>
+        </div>
+      </section>
+
+      <HomeProcess lang="zh" steps={h.process} />
+
 
       {/* WeChat is a client island, so it sits right under the hero CTAs. */}
       <div className="border-b border-border/60 bg-card/30">
@@ -75,6 +94,7 @@ export async function MarketingHomeZH() {
       </div>
 
       {/* Verifiable figures (existing site data; see docs/china-market/16) */}
+      <div className="dp-home-stats">
       <StatBand
         eyebrow="Track Record · 数据实绩"
         stats={[
@@ -84,17 +104,17 @@ export async function MarketingHomeZH() {
           { value: ZH_COMPANY.provinces, label: "覆盖府数" },
         ]}
       />
+      </div>
 
       {/* 2 · Trust indicators */}
       <section className="mx-auto max-w-5xl px-4 py-16">
-        <SectionHeading eyebrow="Credentials · 为什么可以信任" title="为远程客户设计的泰国本地团队" />
+        <SectionHeading eyebrow="OUR TEAM" title="为远程客户设计的泰国本地团队" />
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {h.trust.map((t, i) => {
             const Icon = TRUST_ICONS[i] ?? ShieldCheck;
             return (
               <div key={t.title} className="dp-reveal relative rounded-xl border border-border bg-card p-5">
-                <CornerTicks />
-                <Icon className="h-5 w-5 text-primary" />
+                      <Icon className="h-5 w-5 text-primary" />
                 <h3 className="mt-3 font-serif text-base font-bold">{t.title}</h3>
                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{t.desc}</p>
               </div>
@@ -103,58 +123,10 @@ export async function MarketingHomeZH() {
         </div>
       </section>
 
-      {/* 3 · Services */}
-      <section id="services" className="border-y border-border/60 bg-card/30 scroll-mt-20">
-        <div className="mx-auto max-w-5xl px-4 py-16">
-          <SectionHeading eyebrow="Active Cases · 服务" title="我们的服务" sub="个人客户与企业客户。每项服务都只使用合法手段，并以中文书面报告交付。" />
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {h.services.map((s, i) => {
-              const Icon = SERVICE_ICONS[s.icon];
-              return (
-                <Link key={s.slug} href={`/zh/${s.slug}`} className="group relative overflow-hidden rounded-xl border border-border bg-card p-6 transition-all hover:-translate-y-1 hover:border-primary/50">
-                  <CornerTicks />
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-primary transition-colors group-hover:border-primary/60">
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <FileTag>{`CASE ${String(i + 1).padStart(2, "0")}`}</FileTag>
-                  </div>
-                  <h3 className="mt-4 font-serif text-lg font-bold group-hover:text-primary">{s.label}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{s.blurb}</p>
-                  <span className="mt-4 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-primary/80">
-                    了解详情 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-          <p className="mt-6 text-center text-sm text-muted-foreground">
-            不确定属于哪一类？<Link href="/zh/private-investigator-thailand" className="text-primary underline-offset-2 hover:underline">查看服务总览</Link>
-          </p>
-        </div>
-      </section>
-
-      {/* 4 · How it works */}
-      <section className="mx-auto max-w-5xl px-4 py-16">
-        <SectionHeading eyebrow="Protocol · 工作流程" title="六步流程，从咨询到报告" />
-        <ol className="mt-10 grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          {h.process.map((p, i) => (
-            <li key={p.step} className="dp-reveal relative rounded-xl border border-border bg-card p-4">
-              <span className="font-mono text-xs text-primary">{String(i + 1).padStart(2, "0")}</span>
-              <h3 className="mt-1 font-serif text-base font-bold">{p.step}</h3>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{p.desc}</p>
-            </li>
-          ))}
-        </ol>
-        <div className="mt-6 text-center">
-          <Link href="/zh/how-it-works" className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-primary hover:underline">查看完整流程与收费 <ArrowRight className="h-3.5 w-3.5" /></Link>
-        </div>
-      </section>
-
       {/* 5 · Coverage */}
       <section id="coverage" className="border-y border-border/60 bg-card/30 scroll-mt-20">
         <div className="mx-auto max-w-5xl px-4 py-16">
-          <SectionHeading eyebrow="Coverage · 服务地区" title="泰国全国覆盖" sub="核心团队常驻曼谷，可在以下地区及其他府执行任务。" />
+          <SectionHeading eyebrow="ACROSS THAILAND" title="泰国全国覆盖" sub="核心团队常驻曼谷，可在以下地区及其他府执行任务。" />
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             {ZH_NAV.locations.map((l) => (
               <Link key={l.slug} href={`/zh/${l.slug}`} className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2.5 text-sm font-medium transition-colors hover:border-primary/50 hover:text-primary">
@@ -168,10 +140,8 @@ export async function MarketingHomeZH() {
       {/* 6 · Case examples + 7 · Deliverables */}
       <section className="mx-auto grid max-w-5xl gap-6 px-4 py-16 md:grid-cols-2">
         <div className="relative rounded-xl border border-border bg-card p-6">
-          <CornerTicks />
           <div className="flex items-center justify-between">
             <h2 className="font-serif text-xl font-bold">案例示例</h2>
-            <FileTag>Exhibits</FileTag>
           </div>
           {ZH_CASE_STUDIES.length > 0 ? (
             <ul className="mt-4 space-y-3 text-sm">
@@ -185,7 +155,6 @@ export async function MarketingHomeZH() {
           <Link href="/zh/case-studies" className="mt-4 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-primary hover:underline">案例页面 <ArrowRight className="h-3.5 w-3.5" /></Link>
         </div>
         <div className="relative rounded-xl border border-border bg-card p-6">
-          <CornerTicks />
           <div className="flex items-center justify-between">
             <h2 className="font-serif text-xl font-bold">您将收到什么</h2>
             <FileTag>Deliverables</FileTag>
@@ -201,7 +170,7 @@ export async function MarketingHomeZH() {
       {/* 8 · Why Detective Pulse */}
       <section className="border-y border-border/60 bg-card/30">
         <div className="mx-auto max-w-5xl px-4 py-16">
-          <SectionHeading eyebrow="Why us · 为什么选择我们" title="为什么选择 Detective Pulse" />
+          <SectionHeading eyebrow="WHY DETECTIVE PULSE" title="为什么选择 Detective Pulse" />
           <div className="mt-10 grid gap-6 sm:grid-cols-2">
             {h.why.map((w) => (
               <div key={w.title} className="dp-reveal flex gap-4">
@@ -218,7 +187,7 @@ export async function MarketingHomeZH() {
 
       {/* Reviews (existing figures) */}
       <section className="mx-auto max-w-5xl px-4 py-16">
-        <SectionHeading eyebrow={`Exhibits · ${ZH_COMPANY.reviews.source} 认证`} title="客户评价" sub="感谢所有客户的信任 · 滑动查看 →" />
+        <SectionHeading eyebrow={`CUSTOMER REVIEWS · ${ZH_COMPANY.reviews.source}`} title="客户评价" sub="感谢所有客户的信任 · 滑动查看 →" />
         <div className="mx-auto mt-8 flex w-fit items-center gap-4 rounded-xl border border-primary/30 bg-primary/5 px-6 py-4">
           <span className="font-serif text-4xl font-bold text-primary">{ZH_COMPANY.reviews.rating}</span>
           <div className="flex flex-col">
@@ -229,10 +198,9 @@ export async function MarketingHomeZH() {
         <div className="mt-8 flex items-stretch gap-4 overflow-x-auto pb-3 [scrollbar-width:thin] snap-x">
           {TESTIMONIALS.map((r, i) => (
             <figure key={i} className="relative flex w-72 shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-border bg-card p-6">
-              <CornerTicks />
-              <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between">
                 <span className="flex gap-0.5 text-primary">{Array.from({ length: r.stars }).map((_, s) => <Star key={s} className="h-3.5 w-3.5 fill-primary text-primary" />)}</span>
-                <FileTag>{`EXHIBIT ${String.fromCharCode(65 + i)}`}</FileTag>
+
               </div>
               <blockquote className="mt-4 font-serif text-base leading-relaxed text-foreground/95">“{r.text}”</blockquote>
               <figcaption className="mt-auto flex items-center gap-2 pt-4 font-mono text-[11px] uppercase tracking-wider text-muted-foreground"><span className="h-px w-4 bg-primary/50" /> {r.name} · {r.date}</figcaption>
@@ -253,9 +221,9 @@ export async function MarketingHomeZH() {
 
       {/* Articles */}
       {articles.length > 0 && (
-        <section id="articles" className="border-b border-border/60">
+        <section id="articles" className="dp-home-articles border-b border-border/60">
           <div className="mx-auto max-w-5xl px-4 py-16">
-            <SectionHeading eyebrow="Field Notes · 文章" title="文章与指南" sub="滑动查看 →" />
+            <SectionHeading eyebrow="INSIGHTS & STORIES" title="文章与指南" sub="滑动查看 →" />
             <div className="mt-8 flex gap-4 overflow-x-auto pb-3 [scrollbar-width:thin] snap-x">
               {articles.map((a, i) => (
                 <Link key={a.id} href={`/zh/articles/${a.zh_slug}`} className="group w-60 shrink-0 snap-start overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-primary/50">
@@ -272,21 +240,21 @@ export async function MarketingHomeZH() {
       )}
 
       {/* 10 · FAQ */}
-      <Faq items={FAQ_ZH_HOME} eyebrow="Briefing · 常见问题" title="常见问题" />
+      <Faq items={FAQ_ZH_HOME} eyebrow="QUESTIONS & ANSWERS" title="常见问题" />
 
       {/* 11 · Contact */}
-      <section id="contact" className="relative overflow-hidden border-t border-border/60 bg-card/30">
-        <Crosshair aria-hidden className="pointer-events-none absolute -left-8 bottom-0 h-64 w-64 text-primary/[0.04]" />
-        <Fingerprint aria-hidden className="pointer-events-none absolute -right-10 top-10 h-72 w-72 text-primary/[0.03]" />
+      <section id="contact" className="dp-home-contact relative overflow-hidden border-t border-border/60 bg-card/30">
+
+
         <div className="relative mx-auto max-w-3xl px-4 py-20 text-center">
           <Stamp className="mb-6">Confidential</Stamp>
-          <SectionHeading eyebrow="立案 · 联系我们" title="免费咨询，24 小时内回复" sub="描述您的情况，我们如实告诉您能做什么、需要多久、大约费用。" />
+          <SectionHeading eyebrow="PRIVATE CONSULTATION" title="免费咨询，24 小时内回复" sub="描述您的情况，我们如实告诉您能做什么、需要多久、大约费用。" />
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <WeChatCta placement="contact" />
           </div>
           <div className="mt-4"><ZhContactLinks /></div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

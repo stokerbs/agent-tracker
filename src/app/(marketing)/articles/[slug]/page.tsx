@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import { getArticleCover } from "@/lib/marketing/article-category";
-import { mdComponents } from "@/components/marketing/markdown";
-import { Eyebrow } from "@/components/marketing/ui";
-import { ArticleCover } from "@/components/marketing/article-cover";
 import { Breadcrumb } from "@/components/marketing/breadcrumb";
 import { ArticleJsonLd } from "@/components/marketing/json-ld";
 import { RelatedArticles } from "@/components/marketing/related-articles";
 import { getPublishedArticleBySlug, getPublishedArticles } from "@/lib/marketing/articles-db";
 import { CanonicalGuideNotice } from "@/components/marketing/canonical-guide-notice";
+import { EditorialArticle } from "@/components/marketing/editorial-article";
 
 // AI-generated articles live in the DB and publish on approval (no redeploy).
 // Render dynamically (the app is already dynamic via the root layout's
@@ -58,7 +54,7 @@ export default async function DbArticleTH(
   const cover = getArticleCover(a.th_slug, a.th_title, "th");
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
+    <>
       {!a.canonicalArticle && <ArticleJsonLd
         headline={a.th_title}
         description={a.th_description}
@@ -67,27 +63,17 @@ export default async function DbArticleTH(
         datePublished={a.published_at ?? undefined}
         inLanguage="th"
       />}
-      <Breadcrumb items={[{ name: "หน้าแรก", href: "/" }, { name: "บทความ", href: "/articles" }, { name: a.th_title }]} />
-      {a.canonicalArticle && <CanonicalGuideNotice lang="th" href={`/articles/${a.canonicalArticle.th_slug}`} title={a.canonicalArticle.th_title} />}
-      <article className="mt-6">
-        <div className="overflow-hidden rounded-xl border border-border">
-          <ArticleCover slug={a.th_slug} title={a.th_title} lang="th" />
-        </div>
-        <div className="mt-6">
-          <Eyebrow className="!gap-2">Case File</Eyebrow>
-        </div>
-        <h1 className="mt-4 font-serif text-3xl font-bold leading-snug tracking-tight sm:text-4xl">{a.th_title}</h1>
-        {a.th_description && <p className="mt-4 leading-relaxed text-muted-foreground">{a.th_description}</p>}
-        <div className="dp-hairline mt-7" />
-        <div className="mt-2">
-          <ReactMarkdown remarkPlugins={[remarkGfm]} components={mdComponents}>
-            {a.th_body}
-          </ReactMarkdown>
-        </div>
-      </article>
-      <div className="mt-12">
-        <RelatedArticles heading="บทความที่เกี่ยวข้อง" items={related} lang="th" />
-      </div>
-    </div>
+      <EditorialArticle
+        lang="th"
+        title={a.th_title}
+        description={a.th_description}
+        body={a.th_body}
+        cover={cover}
+        publishedAt={a.published_at}
+        breadcrumb={<Breadcrumb items={[{ name: "หน้าแรก", href: "/" }, { name: "บทความ", href: "/articles" }, { name: a.th_title }]} />}
+        canonicalNotice={a.canonicalArticle ? <CanonicalGuideNotice lang="th" href={`/articles/${a.canonicalArticle.th_slug}`} title={a.canonicalArticle.th_title} /> : null}
+        related={<RelatedArticles heading="บทความที่เกี่ยวข้อง" items={related} lang="th" />}
+      />
+    </>
   );
 }
