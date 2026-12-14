@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { PrivacyCover } from "@/components/layout/pulse-navigation";
+import { ThemeToggle } from "@/components/theme-toggle";
 import {
   Activity, ArrowLeft, Check, ChevronDown, ClipboardCheck, Clock3, Pause,
   RefreshCw, Search, ShieldCheck, Users,
@@ -14,7 +16,7 @@ type Receipt = { status: Decision; decidedAt: string };
 const states = ["pending", "approved", "hold"] as const;
 const control = "min-h-11 rounded-xl px-3 py-2 text-sm font-medium transition-colors disabled:opacity-50";
 const secondary = control + " border border-border bg-card hover:bg-muted";
-const primary = control + " bg-rose-700 text-white hover:bg-rose-800";
+const primary = control + " bg-primary text-primary-foreground hover:bg-primary/90";
 const keyOf = (d: Draft) => JSON.stringify([d.id, d.revision]);
 
 export function ReviewCenter({ data, en, requirePin = false }: { data: ReviewData; en: boolean; requirePin?: boolean }) {
@@ -129,28 +131,30 @@ export function ReviewCenter({ data, en, requirePin = false }: { data: ReviewDat
 
   return (
     <section data-sentry-block="" className="mx-auto mb-6 max-w-5xl space-y-4 text-foreground [overflow-wrap:anywhere]">
-      <div className="flex items-center justify-between gap-2">
+      <div className="dp-review-tools">
         <Link href="/marketing-insights" prefetch={false} className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft size={16} aria-hidden /> Marketing Insights
         </Link>
+        <PrivacyCover />
+        <ThemeToggle />
         <button type="button" data-action="refresh" disabled={busy} onClick={() => window.location.reload()}
           className={secondary + " flex shrink-0 items-center gap-2"} aria-label={t("โหลดข้อมูลใหม่", "Reload data")}>
           <RefreshCw size={16} aria-hidden /><span className="hidden sm:inline">{t("โหลดใหม่", "Reload")}</span>
         </button>
       </div>
-      <header className="overflow-hidden rounded-2xl border border-white/10 bg-[#111318] p-4 text-white sm:p-6">
-        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-zinc-300">
-          <Activity size={18} className="text-rose-400" aria-hidden /> Detective Pulse
+      <header className="overflow-hidden dp-review-hero p-4 text-white sm:p-6">
+        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-[#e4dece]">
+          <Activity size={18} className="text-[#e1a337]" aria-hidden /> Detective Pulse
         </div>
         <h1 className="my-2 text-3xl font-semibold tracking-tight sm:text-4xl">AI Marketing</h1>
-        <div className="flex items-start gap-2 text-xs leading-relaxed text-zinc-300">
+        <div className="flex items-start gap-2 text-xs leading-relaxed text-[#e4dece]">
           <Clock3 size={14} className="mt-0.5 shrink-0" aria-hidden />
           <span>{t("ข้อมูล ณ", "As of")} {stamp(data.asOf)} · {t("เวลาไทย", "Bangkok")}</span>
         </div>
         <div className="mt-5 grid grid-cols-3 gap-2">
           {states.map(s => <button key={s} type="button" data-status={s} disabled={busy}
             aria-pressed={view === "drafts" && status === s} onClick={() => showDrafts(s)}
-            className="rounded-xl border border-white/15 bg-white/5 px-2 py-3 text-left hover:bg-white/10 aria-pressed:border-rose-400 aria-pressed:bg-rose-500/10 sm:px-4">
+            className="rounded-xl border border-white/15 bg-white/5 px-2 py-3 text-left hover:bg-white/10 aria-pressed:border-primary aria-pressed:bg-primary/10 sm:px-4">
             <span className="block text-xs text-zinc-200 sm:text-sm">{labels[s]}</span>
             <span className="mt-1 block text-2xl font-semibold tabular-nums">{drafts.filter(d => d.status === s).length}</span>
           </button>)}
@@ -182,7 +186,7 @@ export function ReviewCenter({ data, en, requirePin = false }: { data: ReviewDat
                 {names.get(a.role)}
               </h2>
               <ul className="mt-3 space-y-2 text-sm leading-relaxed">
-                {work.map((line, i) => <li key={i} className="whitespace-pre-wrap border-l-2 border-rose-500/40 pl-3">{line}</li>)}
+                {work.map((line, i) => <li key={i} className="whitespace-pre-wrap border-l-2 border-primary/40 pl-3">{line}</li>)}
                 {!work.length && <li className="text-muted-foreground">{t("ยังไม่มีข้อมูลผลงาน", "No activity data available")}</li>}
               </ul>
               {pending > 0 && <button type="button" className={secondary + " mt-3 w-full"} onClick={() => showDrafts("pending", a.role)}>
@@ -194,7 +198,7 @@ export function ReviewCenter({ data, en, requirePin = false }: { data: ReviewDat
       ) : (
         <div className="space-y-3">
           <div className="flex gap-2 text-sm leading-relaxed text-muted-foreground">
-            <ShieldCheck size={18} aria-hidden className="mt-0.5 shrink-0 text-rose-500" />
+            <ShieldCheck size={18} aria-hidden className="mt-0.5 shrink-0 text-primary" />
             <p>{t("อนุมัติเนื้อหาภายในเท่านั้น ไม่มีการส่งหรือเผยแพร่อัตโนมัติ",
               "Approval is for internal review only. Nothing is sent or published automatically.")}
               {data.withheld > 0 && <span className="block">{t("ร่างที่ยังไม่เปิดให้อนุมัติ", "Drafts withheld from review")} · {data.withheld}</span>}

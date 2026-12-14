@@ -1,3 +1,4 @@
+import { showReviewShortcut } from "@/app/(marketing-readonly)/marketing-insights/ai/access";
 import { requireProfile } from "@/lib/auth";
 import { userHasPin } from "@/lib/security/pin-status";
 import { createServiceClient } from "@/lib/supabase/server";
@@ -39,19 +40,20 @@ export default async function DashboardLayout({
     console.warn(`[layout] agent linkage lookup failed for ${profile.id}:`, agentLookupError.message);
   }
   const isAgent = !!agentRow;
+  const reviews = profile.role === "admin" && await showReviewShortcut();
 
   return (
     <AppLockProvider hasPin={hasPin}>
-    <div className="flex min-h-screen bg-background">
+    <div className="dp-shell flex min-h-screen bg-background">
       {/* Desktop sidebar */}
       <aside className="hidden w-60 shrink-0 border-r border-border/60 bg-card lg:flex lg:flex-col">
         <div className="sticky top-0 h-screen overflow-hidden">
-          <SidebarNav role={profile.role} />
+          <SidebarNav role={profile.role} reviews={reviews} />
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <Header profile={profile} />
+        <Header profile={profile} reviews={reviews} />
         <main className="flex-1 p-4 sm:p-6 lg:p-7">{children}</main>
         {isAgent && <GpsReporter />}
         <NativeBootstrap />

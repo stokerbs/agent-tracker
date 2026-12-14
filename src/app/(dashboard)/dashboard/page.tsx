@@ -9,7 +9,7 @@ import {
   Clock,
   ArrowRight,
 } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { requireProfile, isStaff } from "@/lib/auth";
 import { decryptField } from "@/lib/security/encryption";
 import {
@@ -20,7 +20,8 @@ import {
   getDashboardStats,
   getRecentTimeline,
 } from "@/lib/queries";
-import { PageHeader } from "@/components/shared/page-header";
+import { showReviewShortcut } from "@/app/(marketing-readonly)/marketing-insights/ai/access";
+import { PulseHome } from "@/components/layout/pulse-home";
 import { StatCard } from "@/components/shared/stat-card";
 import { LiveMap } from "@/components/map/live-map";
 import { AgentAvailabilityBoard } from "@/components/dashboard/availability-board";
@@ -64,16 +65,13 @@ export default async function DashboardPage() {
     staff ? getChartData() : Promise.resolve(null),
   ]);
 
-  const firstName = profile.full_name?.split(" ")[0] ?? t("operative");
+  const en = (await getLocale()) === "en";
+  const reviews = profile.role === "admin" && await showReviewShortcut();
 
   return (
     <div className="space-y-6">
-      <FadeUp>
-        <PageHeader
-          title={t("title", { name: firstName })}
-          description={t("description")}
-        />
-      </FadeUp>
+      <PulseHome role={profile.role} en={en} open={stats.openCases}
+        emergency={stats.emergencyAlerts} reviews={reviews} />
 
       {/* Stat row — agent counts visible to staff only */}
       <FadeUp delay={0.05}>

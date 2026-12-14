@@ -17,14 +17,14 @@ export function MarketingPanel({plan, en, embedded=false}: {plan: Plan; en: bool
     <div className="mx-auto max-w-5xl space-y-5 pb-8 text-foreground">
       {!embedded && <>
       <Link href="/marketing-insights" prefetch={false} className="inline-flex min-h-10 items-center text-sm text-muted-foreground hover:text-foreground">← Marketing Insights</Link>
-      <header className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#111318] p-5 text-white sm:p-7">
-        <div className="absolute inset-y-5 left-0 w-1 rounded-r bg-rose-500" />
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-widest text-zinc-300">
-          <span className="flex items-center gap-2"><Activity size={17} className="text-rose-400"/> Detective Pulse</span>
+      <header className="relative overflow-hidden dp-review-hero p-5 text-white sm:p-7">
+        <div className="absolute inset-y-5 left-0 w-1 rounded-r bg-primary" />
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-widest text-[#e4dece]">
+          <span className="flex items-center gap-2"><Activity size={17} className="text-[#e1a337]"/> Detective Pulse</span>
           <span className="rounded-full border border-white/20 px-3 py-1 font-normal tracking-normal">{t("อ่านอย่างเดียว","Read only")}</span>
         </div>
         <h1 className="my-3 text-3xl font-semibold tracking-tight sm:text-4xl">AI Marketing</h1>
-        <p className="text-sm leading-relaxed text-zinc-300">
+        <p className="text-sm leading-relaxed text-[#e4dece]">
           {t("แสดงแผนงานเท่านั้น ยังไม่เชื่อมผลการทำงานและยอดขาย","Schedule only. Activity and sales data are not connected.")}
         </p>
         <div className="mt-5 grid grid-cols-2 gap-3 border-t border-white/10 pt-4 sm:grid-cols-4">
@@ -41,7 +41,7 @@ export function MarketingPanel({plan, en, embedded=false}: {plan: Plan; en: bool
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <section className={box}>
           <div className="p-4">
-            <h2 className="flex items-center gap-2 font-semibold"><CalendarClock size={18} className="text-rose-500"/>{t("ตารางงาน","Schedule")} · {date}</h2>
+            <h2 className="flex items-center gap-2 font-semibold"><CalendarClock size={18} className="text-primary"/>{t("ตารางงาน","Schedule")} · {date}</h2>
             <p className={small}>{t("เวลาไทย · แตะเพื่อดูผู้รับผิดชอบ","Bangkok time · Expand a slot to see the team")}</p>
           </div>
           {slots.map(slot => <details key={slot.time} data-slot={slot.time} className="border-t border-border">
@@ -55,7 +55,7 @@ export function MarketingPanel({plan, en, embedded=false}: {plan: Plan; en: bool
         </section>
         <section className={box}>
           <div className="p-4">
-            <h2 className="flex items-center gap-2 font-semibold"><Users size={18} className="text-rose-500"/>{t("ทีมการตลาด","Marketing team")}</h2>
+            <h2 className="flex items-center gap-2 font-semibold"><Users size={18} className="text-primary"/>{t("ทีมการตลาด","Marketing team")}</h2>
             <p className={small}>{t("หน้าที่และจำนวนรอบตามแผนวันนี้","Responsibilities and planned slots today")}</p>
           </div>
           {plan.team.map((role,j) => <div key={j} data-role={j} className="flex items-center gap-3 border-t border-border px-4 py-3">
@@ -67,7 +67,7 @@ export function MarketingPanel({plan, en, embedded=false}: {plan: Plan; en: bool
         </section>
       </div>
       <footer className={box + " flex items-start gap-3 p-4"}>
-        <ShieldCheck className="shrink-0 text-rose-500" size={20} />
+        <ShieldCheck className="shrink-0 text-primary" size={20} />
         <div className={small}>{plan.notes.map((note,j) => <p key={j}>{note[i]}</p>)}</div>
       </footer>
     </div>

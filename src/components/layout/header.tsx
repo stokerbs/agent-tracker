@@ -7,6 +7,7 @@ import { LogOut, Menu, Settings, User as UserIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { signOut } from "@/app/(auth)/actions";
 import { DeviceTokenField } from "@/components/layout/device-token-field";
+import { MobileDock, PrivacyCover } from "./pulse-navigation";
 import { SidebarNav } from "./sidebar";
 import { GlobalSearch } from "@/components/layout/global-search";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -100,7 +101,7 @@ function Breadcrumb() {
   );
 }
 
-export function Header({ profile }: { profile: Profile }) {
+export function Header({ profile, reviews = false }: { profile: Profile; reviews?: boolean }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const roleMeta = ROLE_META[profile.role];
   const t = useTranslations("header");
@@ -111,17 +112,18 @@ export function Header({ profile }: { profile: Profile }) {
   const roleLabel = tUsers(profile.role);
 
   return (
-    <header className="sticky top-0 z-30 flex h-13 items-center gap-3 border-b border-border/60 bg-background/80 px-4 backdrop-blur-md supports-[backdrop-filter]:bg-background/60">
+    <>
+    <header className="dp-top">
       {/* Mobile menu */}
       <Dialog open={mobileOpen} onOpenChange={setMobileOpen}>
         <DialogTrigger asChild>
-          <Button variant="ghost" size="icon" className="h-8 w-8 lg:hidden">
+          <Button variant="ghost" size="icon" aria-label={t("navigation")} className="dp-brand-toggle">
             <Menu className="h-4 w-4" />
           </Button>
         </DialogTrigger>
-        <DialogContent className="left-0 top-0 h-full max-w-[15rem] translate-x-0 translate-y-0 rounded-none border-r p-0 sm:rounded-none">
+        <DialogContent className="dp-drawer p-0">
           <DialogTitle className="sr-only">{t("navigation")}</DialogTitle>
-          <SidebarNav role={profile.role} onNavigate={() => setMobileOpen(false)} />
+          <SidebarNav role={profile.role} reviews={reviews} onNavigate={() => setMobileOpen(false)} />
         </DialogContent>
       </Dialog>
 
@@ -132,10 +134,11 @@ export function Header({ profile }: { profile: Profile }) {
       <GlobalSearch role={profile.role} />
 
       {/* Right controls */}
-      <div className="flex items-center gap-1">
+      <div className="dp-tools">
         <MessagesBell userId={profile.id} />
         <NotificationBell userId={profile.id} />
         <LanguageSwitcher />
+        <PrivacyCover />
         <ThemeToggle />
 
         <div className="ml-1 h-5 w-px bg-border/60" />
@@ -143,6 +146,7 @@ export function Header({ profile }: { profile: Profile }) {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
+              aria-label={t("profile")}
               className={cn(
                 "flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors",
                 "hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -202,5 +206,7 @@ export function Header({ profile }: { profile: Profile }) {
         </DropdownMenu>
       </div>
     </header>
+    <MobileDock role={profile.role} reviews={reviews} expanded={mobileOpen} openMenu={() => setMobileOpen(true)} />
+    </>
   );
 }

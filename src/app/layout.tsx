@@ -12,6 +12,7 @@ import { isMarketingHost } from "@/lib/marketing/host";
 import { documentLanguage } from "@/lib/marketing/document-language";
 import { isPublicMarketingRequest } from "@/lib/marketing/public-request";
 import "./globals.css";
+import "./pulse.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 const jetbrainsMono = JetBrains_Mono({
@@ -93,7 +94,8 @@ export default async function RootLayout({
   const htmlLang = documentLanguage(host, hdrs.get("x-marketing-lang"), locale);
 
   return (
-    <html lang={htmlLang} suppressHydrationWarning>
+    <html lang={htmlLang} suppressHydrationWarning
+      data-pulse-app={!isMarketingHost(host) && !publicMarketing ? "" : undefined}>
       <body className={`${inter.variable} ${jetbrainsMono.variable} ${playfair.variable} font-sans antialiased`}>
         {showGtm && <DeferredGTM gtmId={gtmId!} />}
         <NextIntlClientProvider locale={locale} messages={messages}>
