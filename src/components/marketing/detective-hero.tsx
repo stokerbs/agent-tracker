@@ -75,21 +75,20 @@ export function DetectiveHero(p: DetectiveHeroProps) {
 
         {/* No entrance fade on the headline: it's the LCP element, so it must
             paint at full opacity immediately (opacity:0 → animation delays LCP).
-            The decorative "declassify" bar on the accent word still animates. */}
+            The accent stays visible too; decorative dossier chrome may animate. */}
         <h1 className="mx-auto mt-5 max-w-3xl text-balance font-serif text-4xl font-bold leading-[1.1] tracking-tight sm:text-6xl">
           {p.titleLead}{" "}
-          <span className="dp-redact relative inline-block text-primary">{p.titleAccent}</span>
+          <span className="relative inline-block text-primary">{p.titleAccent}</span>
           <br className="hidden sm:block" /> {p.titleRest}
         </h1>
 
         <p
-          className="dp-hero-in mx-auto mt-6 max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg"
-          style={{ animationDelay: ".32s" }}
+          className="mx-auto mt-6 max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg"
         >
           {p.subtitle}
         </p>
 
-        <div className="dp-hero-in mt-9 flex flex-wrap items-center justify-center gap-3" style={{ animationDelay: ".4s" }}>
+        <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
           {p.ctas.map((c) => (
             <TrackedLink
               key={c.label}

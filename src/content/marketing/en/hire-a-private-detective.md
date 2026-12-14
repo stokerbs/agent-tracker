@@ -26,7 +26,7 @@ Choosing the right private investigator matters. **Detective Pulse** is a profes
 4. We begin the investigation
 5. Final payment before the results are handed over
 
-*If the client cancels, the deposit is non-refundable.*
+*If the client cancels after work has started, the deposit is non-refundable.*
 
 ## Why choose us
 

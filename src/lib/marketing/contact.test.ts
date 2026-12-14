@@ -15,7 +15,7 @@ function contentFiles(): string[] {
 describe("canonical contact facts (NAP consistency guard)", () => {
   it("has one consistent phone number across its representations", () => {
     expect(CONTACT.phoneTel).toBe(`tel:${CONTACT.phoneE164}`);
-    expect(CONTACT.whatsappUrl.endsWith(CONTACT.phoneE164)).toBe(true);
+    expect(new URL(CONTACT.whatsappUrl).searchParams.get("phone")).toBe(CONTACT.phoneE164.replace(/^\+/, ""));
     expect(CONTACT.phoneDisplay.replace(/\s/g, "")).toBe(CONTACT.phoneE164.replace("+66", "0"));
     expect(CONTACT.mailto).toBe(`mailto:${CONTACT.email}`);
     expect(SAME_AS).toContain(CONTACT.facebookUrl);

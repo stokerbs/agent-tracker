@@ -33,10 +33,10 @@ export function WeChatCta({
 
   const base =
     variant === "primary"
-      ? "inline-flex items-center justify-center gap-2 rounded-lg bg-[#07C160] px-5 py-3 font-semibold text-white hover:opacity-90"
+      ? "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#07C160] px-5 py-3 font-semibold text-white hover:opacity-90"
       : variant === "secondary"
-        ? "inline-flex items-center justify-center gap-2 rounded-lg border border-[#07C160]/60 px-5 py-3 font-medium text-[#07C160] hover:bg-[#07C160]/10"
-        : "inline-flex items-center gap-1.5 rounded-md border border-[#07C160]/50 px-2.5 py-1.5 text-xs font-medium text-[#07C160] hover:bg-[#07C160]/10";
+        ? "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#07C160]/60 px-5 py-3 font-medium text-[#07C160] hover:bg-[#07C160]/10"
+        : "inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[#07C160]/50 px-2.5 py-1.5 text-xs font-medium text-[#07C160] hover:bg-[#07C160]/10";
 
   function onOpenChange(next: boolean) {
     setOpen(next);
@@ -70,7 +70,7 @@ export function WeChatCta({
         >
           <DialogPrimitive.Title className="font-serif text-lg font-bold">微信咨询</DialogPrimitive.Title>
           <DialogPrimitive.Description id="wechat-cta-desc" className="mt-1 text-sm text-muted-foreground">
-            扫码添加，或复制微信号搜索添加。首次咨询免费，严格保密。
+            扫码添加，或复制微信号搜索添加。首次咨询免费，请先简述咨询目的，无需发送私人文件。
           </DialogPrimitive.Description>
           {/* eslint-disable-next-line @next/next/no-img-element -- static QR, no optimisation needed */}
           <img
@@ -85,7 +85,7 @@ export function WeChatCta({
             <button
               type="button"
               onClick={copyId}
-              className="inline-flex items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-xs hover:bg-muted"
+              className="inline-flex min-h-11 items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-xs hover:bg-muted"
             >
               {copied ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? "已复制" : "复制微信号"}
@@ -96,9 +96,9 @@ export function WeChatCta({
           </span>
           <p className="mt-4 text-xs text-muted-foreground">
             也可以 <a href={`mailto:${ZH_COMPANY.email}`} className="text-primary underline-offset-2 hover:underline">发送邮件</a> 或{" "}
-            <Link href="/zh/contact#intake" className="text-primary underline-offset-2 hover:underline" onClick={() => setOpen(false)}>提交案件资料</Link>
+            <Link href="/zh/contact#intake" className="text-primary underline-offset-2 hover:underline" onClick={() => setOpen(false)}>预约初步咨询</Link>
           </p>
-          <DialogPrimitive.Close className="mt-5 inline-flex rounded-md border border-border px-4 py-1.5 text-sm hover:bg-muted">关闭</DialogPrimitive.Close>
+          <DialogPrimitive.Close className="mt-5 inline-flex min-h-11 items-center rounded-md border border-border px-4 py-1.5 text-sm hover:bg-muted">关闭</DialogPrimitive.Close>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

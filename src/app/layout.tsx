@@ -10,6 +10,7 @@ import { PwaRegister } from "@/components/pwa-register";
 import { DeferredGTM } from "@/components/marketing/deferred-gtm";
 import { isMarketingHost } from "@/lib/marketing/host";
 import { documentLanguage } from "@/lib/marketing/document-language";
+import { isPublicMarketingRequest } from "@/lib/marketing/public-request";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -78,13 +79,16 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const locale = await getLocale();
-  const messages = await getMessages();
   // Google Tag Manager — marketing site only (ad conversion tracking for
   // detectivepulse.com), inert unless NEXT_PUBLIC_GTM_ID is configured.
   const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
   const hdrs = await headers();
   const host = hdrs.get("host");
-  const showGtm = Boolean(gtmId) && isMarketingHost(host);
+  const publicMarketing = isPublicMarketingRequest(host, hdrs.get("x-marketing-path"));
+  // Request configuration supplies only three global error-boundary labels
+  // for public marketing; app routes retain their complete dictionary.
+  const messages = await getMessages();
+  const showGtm = Boolean(gtmId) && publicMarketing;
   // The .com language follows the URL, independently of the app locale cookie.
   const htmlLang = documentLanguage(host, hdrs.get("x-marketing-lang"), locale);
 
@@ -92,25 +96,15 @@ export default async function RootLayout({
     <html lang={htmlLang} suppressHydrationWarning>
       <body className={`${inter.variable} ${jetbrainsMono.variable} ${playfair.variable} font-sans antialiased`}>
         {showGtm && <DeferredGTM gtmId={gtmId!} />}
-        {showGtm && (
-          <noscript>
-            <iframe
-              src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`}
-              height="0"
-              width="0"
-              style={{ display: "none", visibility: "hidden" }}
-            />
-          </noscript>
-        )}
-        <NextIntlClientProvider messages={messages}>
+        <NextIntlClientProvider locale={locale} messages={messages}>
           <ThemeProvider
             attribute="class"
             defaultTheme="dark"
             enableSystem
             disableTransitionOnChange
           >
-            <SplashGate />
-            <PwaRegister />
+            {!publicMarketing && <SplashGate />}
+            {!publicMarketing && <PwaRegister />}
             {children}
             <Toaster richColors position="top-right" closeButton />
           </ThemeProvider>

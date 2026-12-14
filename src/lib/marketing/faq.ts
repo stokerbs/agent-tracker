@@ -52,7 +52,7 @@ export const FAQ_TH: QA[] = [
   },
   {
     q: "ฉันสามารถยกเลิกบริการได้หรือไม่?",
-    a: "หากยกเลิกโดยผู้ว่าจ้าง จะไม่มีการคืนเงินมัดจำ กรุณาติดต่อเราเพื่อสอบถามรายละเอียดเพิ่มเติม",
+    a: "หากผู้ว่าจ้างยกเลิกหลังเริ่มงาน จะไม่คืนเงินมัดจำ กรุณาติดต่อเราเพื่อสอบถามรายละเอียดเพิ่มเติม",
   },
 ];
 
@@ -99,6 +99,6 @@ export const FAQ_EN: QA[] = [
   },
   {
     q: "Can I cancel the service?",
-    a: "If the client cancels, the deposit is non-refundable. Please contact us for further details.",
+    a: "If the client cancels after work has started, the deposit is non-refundable. Please contact us for further details.",
   },
 ];

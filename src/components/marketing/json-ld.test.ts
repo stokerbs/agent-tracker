@@ -11,13 +11,19 @@ function walk(v: unknown, path = "root"): string[] {
 }
 
 describe("businessJsonLd", () => {
+  it("does not emit self-serving review markup in either language", () => {
+    for (const lang of ["th", "en"] as const) {
+      expect(businessJsonLd(lang)).not.toHaveProperty("aggregateRating");
+      expect(businessJsonLd(lang)).not.toHaveProperty("review");
+    }
+  });
   it("omits legalName/award while unconfirmed and serialises no null/undefined", () => {
     const b = businessJsonLd("th");
     expect(b).not.toHaveProperty("legalName");
     expect(b).not.toHaveProperty("award");
     expect(walk(b)).toEqual([]);
     expect(b["@id"]).toBe("https://detectivepulse.com/#business");
-    expect(b.aggregateRating?.reviewCount).toBe(String(FACTS.confirmed.reviews.count));
+    expect(b).not.toHaveProperty("aggregateRating");
   });
   it("carries the confirmed founder and team size, localised, and omits founder when unknown", () => {
     const th = businessJsonLd("th") as { founder?: { name: string; jobTitle: string }; numberOfEmployees: { value: number } };

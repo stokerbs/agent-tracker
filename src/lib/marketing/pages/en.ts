@@ -433,7 +433,7 @@ export const EN_SERVICE_PAGES: MarketingServicePage[] = [
       { q: "Is the first consultation free?", a: "Yes. Feasibility and scope are assessed free of charge before we quote." },
       { q: "Do I need to be in Thailand?", a: "No. Most international clients brief us on WhatsApp or email, pay by transfer and receive the report electronically. A meeting in Bangkok or a video call is available if you prefer." },
       { q: "How do I pay from abroad?", a: `International ${paymentMethodsText("en").replace(" and ", " or ")}; we provide the details with the written quote. We never ask for payment in gift cards or crypto.` },
-      { q: "Can I cancel?", a: "Yes, but the deposit is non-refundable once field work has started. This is stated in every quote." },
+      { q: "Can I cancel?", a: "Yes. If the client cancels after work has started, the deposit is non-refundable. This is stated in every quote." },
     ],
     related: ["pricing", "cheating-spouse-investigator", "background-check", "private-investigator-bangkok"],
     caseType: "Other",
@@ -464,7 +464,7 @@ export const EN_SERVICE_PAGES: MarketingServicePage[] = [
       },
       {
         heading: "Payment and terms",
-        body: ["A written quote is issued before every assignment. A 50 % deposit confirms the start and the balance is settled before the report is released. If the client cancels after field work has begun, the deposit is not refunded because the team has already deployed. Field costs driven by the subject's behaviour, such as venue entry, are agreed in advance as included or itemised."],
+        body: ["A written quote is issued before every assignment. A 50 % deposit confirms the start and the balance is settled before the report is released. If the client cancels after work has started, the deposit is non-refundable. Field costs driven by the subject's behaviour, such as venue entry, are agreed in advance as included or itemised."],
       },
       {
         heading: "What is included",

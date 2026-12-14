@@ -12,7 +12,7 @@ import { CONTACT } from "@/lib/marketing/contact";
 
 const COPY: Record<MarketingLang, { call: string; line: string; whatsapp: string }> = {
   th: { call: "โทรเลย", line: "ปรึกษาฟรี LINE", whatsapp: "WhatsApp" },
-  en: { call: "Call now", line: "LINE", whatsapp: "Free WhatsApp consult" },
+  en: { call: "Call now", line: "LINE", whatsapp: "WhatsApp consult" },
   zh: { call: "立即致电", line: "LINE 免费咨询", whatsapp: "WhatsApp" },
 };
 
@@ -36,8 +36,10 @@ export function StickyContactBar() {
 
   return (
     <div
+      aria-label={lang === "zh" ? "快捷咨询" : lang === "en" ? "Quick contact" : "ช่องทางปรึกษาด่วน"}
+      inert={!show}
       className={`fixed inset-x-0 bottom-0 z-40 flex border-t border-border/60 bg-background/95 backdrop-blur transition-transform duration-300 lg:hidden ${
-        show ? "translate-y-0" : "translate-y-full"
+        show ? "translate-y-0 visible" : "translate-y-full invisible pointer-events-none"
       }`}
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
@@ -45,14 +47,14 @@ export function StickyContactBar() {
         // Chinese visitors: WeChat is the primary channel; the structured
         // intake is the secondary. (LINE/phone are kept for TH/EN.)
         <>
-          <Link href="/zh/contact#intake" className="flex flex-1 items-center justify-center gap-2 py-3 font-semibold text-primary">
-            <FileText className="h-5 w-5" /> 提交案件资料
+          <Link href="/zh/contact#intake" className="flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 py-3 font-semibold text-primary">
+            <FileText className="h-5 w-5" /> 初步咨询
           </Link>
-          <WeChatCta placement="sticky" className="flex-1 !rounded-none py-3" />
+          <WeChatCta placement="sticky" className="min-h-12 min-w-0 flex-1 !rounded-none py-3" />
         </>
       ) : (
       <>
-      <TrackedLink href={CONTACT.phoneTel} placement="sticky" className="flex flex-1 items-center justify-center gap-2 py-3 font-semibold text-primary">
+      <TrackedLink href={CONTACT.phoneTel} placement="sticky" className="flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 py-3 font-semibold text-primary">
         <Phone className="h-5 w-5" /> {t.call}
       </TrackedLink>
       {lang === "en" ? (
@@ -60,7 +62,7 @@ export function StickyContactBar() {
         <TrackedLink
           href={CONTACT.whatsappUrl}
           placement="sticky"
-          className="flex flex-1 items-center justify-center gap-2 bg-[#178741] py-3 font-semibold text-white"
+          className="flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 bg-[#178741] px-2 py-3 text-sm font-semibold text-white"
         >
           <WhatsAppIcon className="h-5 w-5" /> {t.whatsapp}
         </TrackedLink>
@@ -68,7 +70,7 @@ export function StickyContactBar() {
         <TrackedLink
           href={CONTACT.lineUrl}
           placement="sticky"
-          className="flex flex-1 items-center justify-center gap-2 bg-[#048739] py-3 font-semibold text-white"
+          className="flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 bg-[#048739] py-3 font-semibold text-white"
         >
           <LineIcon className="h-5 w-5" /> {t.line}
         </TrackedLink>

@@ -6,7 +6,7 @@ import { FACTS } from "@/lib/marketing/facts";
  * Structured data (JSON-LD) for the marketing homepages — drives Google rich
  * results and gives search / AI engines one unambiguous business entity:
  * ProfessionalService (+ LocalBusiness) with NAP, founding date, service area,
- * languages, contact points, sameAs profiles and the review rating, plus the
+ * languages, contact points, sameAs profiles, plus the
  * FAQ box. All values are static, first-party constants from
  * src/lib/marketing/contact.ts (NAP) and src/lib/marketing/facts.ts (verifiable
  * figures; optional legalName/award appear only once confirmed) — no user
@@ -104,15 +104,9 @@ export function businessJsonLd(lang: "th" | "en", facts: typeof FACTS = FACTS) {
       { "@type": "ContactPoint", contactType: "customer service", url: CONTACT.whatsappUrl, availableLanguage: ["en"] },
     ],
     sameAs: SAME_AS,
-    ...(lang === "th" ? {
-      aggregateRating: {
-        "@type": "AggregateRating",
-        ratingValue: facts.confirmed.reviews.rating,
-        reviewCount: String(facts.confirmed.reviews.count),
-        bestRating: "5",
-        worstRating: "1",
-      },
-    } : {}),
+    // Google's review-snippet guidelines exclude self-serving LocalBusiness /
+    // Organization ratings, including reviews embedded from third parties.
+
   };
 }
 

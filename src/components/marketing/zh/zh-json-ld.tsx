@@ -27,13 +27,8 @@ export function ZhBusinessJsonLd() {
     availableLanguage: ["zh-CN", "en", "th"],
     sameAs: ZH_COMPANY.sameAs,
     address: { "@type": "PostalAddress", addressLocality: "Bangkok", addressCountry: "TH" },
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: ZH_COMPANY.reviews.rating,
-      reviewCount: String(ZH_COMPANY.reviews.count),
-      bestRating: "5",
-      worstRating: "1",
-    },
+    // Own-business ratings are ineligible for Google's review-star feature.
+
   };
   return <LdScript data={data} />;
 }

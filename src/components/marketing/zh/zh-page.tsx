@@ -6,7 +6,8 @@ import { Breadcrumb } from "@/components/marketing/breadcrumb";
 import { WeChatCta } from "@/components/marketing/zh/wechat-cta";
 import { ZhContactLinks } from "@/components/marketing/zh/contact-links";
 import { ZhPageView } from "@/components/marketing/zh/zh-page-view";
-import { ZhIntakeForm } from "@/components/marketing/zh/zh-intake-form";
+import { ContactExperience } from "@/components/marketing/contact-experience";
+import "../contact-design.css";
 import { ZhPartnerForm } from "@/components/marketing/zh/zh-partner-form";
 import { PrintButton } from "@/components/marketing/zh/zh-company-profile";
 import { ZH_COMPANY } from "@/lib/marketing/zh/company";
@@ -38,8 +39,8 @@ export function ZhMarketingPage({ page, articles = [] }: { page: ZhPage; article
       <ZhPageView page={path} service={page.service} kind={page.kind} />
       <ZhServiceJsonLd page={page} url={`${BASE}${path}`} />
 
-      {/* Hero */}
-      <section className="dp-hero dp-scanline relative border-b border-border/60">
+      {/* Contact uses the shared premium consultation layout. Other registry pages keep their presentation. */}
+      {isContact ? <ContactExperience lang="zh" /> : <section className="dp-hero dp-scanline relative border-b border-border/60">
         <div className="mx-auto max-w-5xl px-4 pb-14 pt-10">
           <Breadcrumb items={[{ name: "首页", href: "/zh" }, { name: page.kind === "location" ? "服务地区" : page.kind === "service" ? "服务" : "了解我们", href: page.kind === "location" ? "/zh#coverage" : page.kind === "service" ? "/zh#services" : "/zh/about" }, { name: page.h1 }]} />
           <div className="mt-8 max-w-3xl">
@@ -51,7 +52,7 @@ export function ZhMarketingPage({ page, articles = [] }: { page: ZhPage; article
                 <>
                   <WeChatCta placement="hero" service={ctaService} />
                   <Link href="/zh/contact#intake" className="inline-flex items-center gap-2 rounded-lg border border-border px-5 py-3 font-medium hover:bg-muted">
-                    提交案件资料 <ArrowRight className="h-4 w-4" />
+                    预约初步咨询 <ArrowRight className="h-4 w-4" />
                   </Link>
                 </>
               ) : (
@@ -60,7 +61,7 @@ export function ZhMarketingPage({ page, articles = [] }: { page: ZhPage; article
                     <PrintButton />
                   ) : (
                     <Link href={isContact || isPartners ? "#intake" : "/zh/contact#intake"} className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-3 font-semibold text-primary-foreground hover:opacity-90">
-                      {isPartners ? "提交合作申请" : "提交案件资料"} <ArrowRight className="h-4 w-4" />
+                      {isPartners ? "提交合作申请" : "预约初步咨询"} <ArrowRight className="h-4 w-4" />
                     </Link>
                   )}
                   <WeChatCta placement="hero" service={ctaService} variant="secondary" />
@@ -69,7 +70,7 @@ export function ZhMarketingPage({ page, articles = [] }: { page: ZhPage; article
             </div>
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* Body sections */}
       {page.sections.length > 0 && (
@@ -181,18 +182,6 @@ export function ZhMarketingPage({ page, articles = [] }: { page: ZhPage; article
               <p className="mt-1">网站：https://detectivepulse.com/zh · 合作伙伴：https://detectivepulse.com/zh/partners</p>
             </div>
             <div data-print-hide><PrintButton /></div>
-          </div>
-        </section>
-      )}
-
-      {/* Contact: intake form */}
-      {isContact && (
-        <section id="intake" className="border-t border-border/60 bg-card/30 scroll-mt-24">
-          <div className="mx-auto max-w-3xl px-4 py-16">
-            <SectionHeading eyebrow="Intake · 案件资料" title="提交案件资料" sub="填写后立即获得案件编号。我们评估后在 24 小时内通过微信或邮箱联系您，给出可行性说明与报价。" />
-            <div className="mt-10">
-              <ZhIntakeForm />
-            </div>
           </div>
         </section>
       )}

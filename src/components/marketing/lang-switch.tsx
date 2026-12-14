@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Globe, ChevronDown, Check } from "lucide-react";
@@ -20,6 +20,8 @@ export function LangSwitch() {
   const onZH = pathname === "/zh" || pathname.startsWith("/zh/");
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
 
   useEffect(() => {
     if (!open) return;
@@ -64,12 +66,19 @@ export function LangSwitch() {
   ];
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative" onKeyDown={(event) => {
+      if (event.key === "Escape" && open) { setOpen(false); buttonRef.current?.focus(); }
+    }} onBlur={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false);
+    }}>
       <button
+        ref={buttonRef}
+        type="button"
+        aria-controls={panelId}
         onClick={() => setOpen((v) => !v)}
-        aria-label="เปลี่ยนภาษา / Language"
+        aria-label={onZH ? "选择语言" : onEN ? "Choose language" : "เปลี่ยนภาษา"}
         aria-expanded={open}
-        className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        className="inline-flex min-h-11 items-center gap-1 rounded-md px-1.5 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
         <Globe className="h-4 w-4" />
         <span aria-hidden>{current.flag}</span>
@@ -77,22 +86,22 @@ export function LangSwitch() {
         <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
 
-      {open && (
-        <div className="absolute right-0 top-full z-50 mt-1.5 w-36 overflow-hidden rounded-lg border border-border/70 bg-card shadow-xl">
+      <div hidden={!open} id={panelId} className="absolute right-0 top-full z-50 mt-1.5 w-36 overflow-hidden rounded-lg border border-border/70 bg-card shadow-xl">
           {options.map((o) => (
             <Link
               key={o.key}
+              hrefLang={o.key === "zh" ? "zh-CN" : o.key}
+              lang={o.key === "zh" ? "zh-CN" : o.key}
               href={canonicalMarketingHref(o.href) ?? o.href}
               onClick={() => setOpen(false)}
-              className={`flex items-center gap-2.5 px-3 py-2 text-sm transition-colors hover:bg-muted ${o.active ? "font-semibold text-foreground" : "text-muted-foreground"}`}
+              className={`flex min-h-11 items-center gap-2.5 px-3 py-2 text-sm transition-colors hover:bg-muted ${o.active ? "font-semibold text-foreground" : "text-muted-foreground"}`}
             >
               <span aria-hidden className="text-base leading-none">{o.flag}</span>
               <span className="flex-1">{o.label}</span>
               {o.active && <Check className="h-3.5 w-3.5 text-primary" />}
             </Link>
           ))}
-        </div>
-      )}
+      </div>
     </div>
   );
 }

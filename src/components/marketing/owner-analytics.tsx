@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 import { isMarketingHost } from "@/lib/marketing/host";
 import { marketingLanguageForPath } from "@/lib/marketing/document-language";
 import { channelForHref } from "@/lib/marketing/contact-channel";
+import { MEASUREMENT_CONSENT_EVENT, setMeasurementPreferenceFailure } from "@/lib/marketing/measurement-consent";
+import { captureAttribution } from "@/lib/marketing/attribution";
 
 const id = "G-WKWQML3W09";
 const key = "dp-site-analytics-v1";
@@ -163,6 +165,7 @@ export function OwnerAnalytics() {
     const sync = (event?: Event) => {
       if (event instanceof StorageEvent && event.key !== key && event.key !== null) return;
       setChoice(readChoice());
+      captureAttribution();
     };
     sync();
     window.addEventListener("storage", sync);
@@ -196,7 +199,12 @@ export function OwnerAnalytics() {
       localOnly = "no";
       try { localStorage.removeItem(key); } catch { /* Current document takes precedence. */ }
     }
+    setMeasurementPreferenceFailure(localOnly === "no");
     setChoice(localOnly ?? value);
+    // Apply the same choice to the preserved agency container immediately, and
+    // drop saved attribution on refusal/downgrade before any later submission.
+    captureAttribution();
+    document.dispatchEvent(new Event(MEASUREMENT_CONSENT_EVENT));
     setEdit(false);
   }
   const form = (

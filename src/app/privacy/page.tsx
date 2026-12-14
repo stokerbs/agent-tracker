@@ -5,7 +5,9 @@ import { CONTACT } from "@/lib/marketing/contact";
 import { isMarketingHost } from "@/lib/marketing/host";
 import { SiteChrome } from "@/components/marketing/site-chrome";
 import { PrivacyNotice } from "@/components/marketing/privacy-notice";
-import { getPrivacyNotice, PRIVACY_PATH } from "@/lib/marketing/privacy-notice";
+import { getPrivacyNotice } from "@/lib/marketing/privacy-notice";
+
+import { privacyMetadata } from "@/lib/marketing/privacy-metadata";
 
 // On detectivepulse.com "/privacy" is the Thai website privacy notice (PDPA,
 // lead form / assistant / analytics); on the app host it is the Field Agent
@@ -18,15 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description: "How the Detective Pulse Field Agent app collects, uses, and protects your data.",
     };
   }
-  const notice = getPrivacyNotice("th");
-  return {
-    title: { absolute: `${notice.title} | ${CONTACT.brand}` },
-    description: notice.description,
-    alternates: {
-      canonical: PRIVACY_PATH.th,
-      languages: { th: PRIVACY_PATH.th, en: PRIVACY_PATH.en, "zh-CN": PRIVACY_PATH.zh, "x-default": PRIVACY_PATH.en },
-    },
-  };
+  return privacyMetadata("th");
 }
 
 const UPDATED = "1 July 2026";

@@ -100,7 +100,7 @@ export function ZhPartnerForm() {
     );
   }
 
-  const field = "w-full rounded-lg border border-border bg-background px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-primary";
+  const field = "min-h-11 w-full rounded-lg border border-border bg-background px-3.5 py-2.5 text-base outline-none transition-colors focus:border-primary";
   const label = "mb-1.5 block text-sm font-medium";
   const busy = state === "sending";
 
@@ -118,7 +118,7 @@ export function ZhPartnerForm() {
         <div><label className={label} htmlFor="zp-name">联系人姓名 *</label><input id="zp-name" name="contactName" required maxLength={80} className={field} autoComplete="name" /></div>
         <div><label className={label} htmlFor="zp-wechat">微信号</label><input id="zp-wechat" name="wechatId" maxLength={60} className={field} /></div>
         <div><label className={label} htmlFor="zp-email">邮箱</label><input id="zp-email" name="email" type="email" maxLength={120} className={field} autoComplete="email" /></div>
-        <div><label className={label} htmlFor="zp-phone">电话</label><input id="zp-phone" name="phone" maxLength={30} className={field} autoComplete="tel" /></div>
+        <div><label className={label} htmlFor="zp-phone">电话</label><input id="zp-phone" name="phone" type="tel" inputMode="tel" maxLength={30} className={field} autoComplete="tel" /></div>
         <div><label className={label} htmlFor="zp-city">所在城市</label><input id="zp-city" name="city" maxLength={60} className={field} placeholder="例如：曼谷、上海" /></div>
         <div>
           <label className={label} htmlFor="zp-country">国家 / 地区 *</label>
@@ -134,7 +134,7 @@ export function ZhPartnerForm() {
         <legend className={label}>希望合作的服务 *（可多选）</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {ZH_PARTNER_SERVICES.map((v) => (
-            <label key={v} className="flex items-center gap-2.5 rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted">
+            <label key={v} className="flex min-h-11 items-center gap-2.5 rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted">
               <input type="checkbox" name="services" value={v} className="h-4 w-4 accent-primary" />
               {PARTNER_SERVICE_LABELS[v]?.zh ?? v}
             </label>
@@ -158,14 +158,14 @@ export function ZhPartnerForm() {
         <input id="zp-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
-      <label className="flex items-start gap-2.5 text-sm">
+      <label className="flex min-h-11 items-start gap-2.5 text-sm">
         <input type="checkbox" name="consent" required className="mt-1 h-4 w-4 accent-primary" />
         <span>我已阅读并同意 <a href="/zh/privacy" target="_blank" rel="noopener noreferrer" className="text-primary underline-offset-2 hover:underline">隐私政策</a>，同意贵公司存储并使用以上信息以便联系我讨论合作。*</span>
       </label>
 
       {state === "error" && <p ref={errorRef} tabIndex={-1} className="rounded-lg border border-destructive/40 bg-destructive/5 px-3.5 py-2.5 text-sm text-destructive outline-none" role="alert">{error}</p>}
 
-      <button type="submit" disabled={busy} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60 sm:w-auto">
+      <button type="submit" disabled={busy} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60 sm:w-auto">
         {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> 提交中…</> : "提交合作申请"}
       </button>
     </form>

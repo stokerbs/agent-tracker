@@ -15,7 +15,7 @@ The initial consultation is free. Tell us your situation and our team will advis
 ## Get in touch
 
 - **LINE:** [@detectivepluse](https://lin.ee/SSqk98x)
-- **WhatsApp:** [096 846 1406](https://api.whatsapp.com/send?phone=+66968461406)
+- **WhatsApp:** [096 846 1406](https://api.whatsapp.com/send?phone=66968461406)
 - **Phone:** [096 846 1406](tel:+66968461406)
 - **Email:** [detectivepluse@gmail.com](mailto:detectivepluse@gmail.com)
 - **Facebook:** [Detective Pulse on Facebook](https://www.facebook.com/Detectivepluse.th)

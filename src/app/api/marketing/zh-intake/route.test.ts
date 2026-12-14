@@ -93,6 +93,22 @@ describe("POST /api/marketing/zh-intake", () => {
     expect(vi.mocked(notifyRole)).toHaveBeenCalledWith(["admin"], expect.objectContaining({ priority: "high" }));
   });
 
+  it("accepts email-only initial consultation without name, WeChat or detailed intake", async () => {
+    const s = svc();
+    vi.mocked(createServiceClient).mockReturnValue(s.client as never);
+    const res = await POST(req({ email: "lead@example.com", contactChannel: "email", service: "due_diligence", objective: "核实公司的实际经营情况。", consent: "true" }));
+    expect(res.status).toBe(200);
+    expect(s.leadInsert).toHaveBeenCalledWith(expect.objectContaining({ name: "", phone: null, email: "lead@example.com", wechat_id: null, known_info: null, country: null, service: "due_diligence", source: "zh_intake" }));
+    expect(s.upload).not.toHaveBeenCalled();
+  });
+
+  it("accepts WeChat-only initial consultation and rejects no contact or channel mismatch", async () => {
+    const minimal = { wechatId: "client_88", contactChannel: "wechat", service: "legal", objective: "为律师提供合法调查支持。", consent: "true" };
+    expect((await POST(req(minimal))).status).toBe(200);
+    expect((await POST(req({ ...minimal, wechatId: "" }))).status).toBe(400);
+    expect((await POST(req({ ...minimal, contactChannel: "email" }))).status).toBe(400);
+  });
+
   it("429 when rate-limited, before parsing", async () => {
     vi.mocked(checkRateLimit).mockResolvedValue({ allowed: false, remaining: 0, retryAfterMs: 60_000 } as never);
     const res = await POST(req(valid));
@@ -124,54 +140,45 @@ describe("POST /api/marketing/zh-intake", () => {
     expect((await POST(req({ ...valid, country: "中国" }))).status).toBe(400);
   });
 
-  it("rejects a file whose bytes don't match its declared type, before any insert", async () => {
+  it("rejects all nonempty public attachments before any database or storage access", async () => {
     const s = svc();
     vi.mocked(createServiceClient).mockReturnValue(s.client as never);
-    const fake = new File([EXE], "report.jpg", { type: "image/jpeg" });
-    const res = await POST(req(valid, [fake]));
-    expect(res.status).toBe(400);
-    await expect(res.json()).resolves.toEqual({ ok: false, error: "file_rejected" });
+    const attachments = [
+      new File([JPEG], "photo.jpg", { type: "image/jpeg" }),
+      new File([new TextEncoder().encode("%PDF-1.7")], "record.pdf", { type: "application/pdf" }),
+      new File([EXE], "report.jpg", { type: "image/jpeg" }),
+    ];
+    for (const attachment of attachments) {
+      const res = await POST(req(valid, [attachment]));
+      expect(res.status).toBe(400);
+      await expect(res.json()).resolves.toEqual({ ok: false, error: "file_not_allowed_initial" });
+    }
+    expect(createServiceClient).not.toHaveBeenCalled();
     expect(s.leadInsert).not.toHaveBeenCalled();
+    expect(s.fileInsert).not.toHaveBeenCalled();
     expect(s.upload).not.toHaveBeenCalled();
+    expect(s.remove).not.toHaveBeenCalled();
+    expect(notifyRole).not.toHaveBeenCalled();
   });
 
-  it("rejects disallowed types and too many files", async () => {
-    const html = new File([new TextEncoder().encode("<html>")], "x.html", { type: "text/html" });
-    expect((await POST(req(valid, [html]))).status).toBe(400);
-    const six = Array.from({ length: 6 }, (_, i) => new File([JPEG], `${i}.jpg`, { type: "image/jpeg" }));
-    expect((await POST(req(valid, six))).status).toBe(400);
+  it("rejects a binary attachment under an unexpected multipart field", async () => {
+    const request = req(valid);
+    const fd = await request.formData();
+    fd.append("evidence", new File([JPEG], "private-photo.jpg", { type: "image/jpeg" }));
+    const res = await POST(request);
+    expect(res.status).toBe(400);
+    expect(createServiceClient).not.toHaveBeenCalled();
   });
 
-  it("uploads valid files under a UUID key and records them", async () => {
+  it("accepts an empty browser file placeholder without uploading anything", async () => {
     const s = svc();
     vi.mocked(createServiceClient).mockReturnValue(s.client as never);
-    const photo = new File([JPEG], "../../evil name?.jpg", { type: "image/jpeg" });
-    const res = await POST(req(valid, [photo]));
+    const res = await POST(req(valid, [new File([], "", { type: "application/octet-stream" })]));
     expect(res.status).toBe(200);
-    expect(s.upload).toHaveBeenCalledTimes(1);
-    const [key] = s.upload.mock.calls[0]!;
-    expect(key).toMatch(/^lead-uuid\/[0-9a-f-]{36}\.jpg$/);
-    expect(s.fileInsert).toHaveBeenCalledWith(expect.objectContaining({ lead_id: "lead-uuid", mime_type: "image/jpeg", file_name: ".._.._evil name_.jpg" }));
-  });
-
-  it("keeps the lead when a storage upload fails", async () => {
-    const s = svc({ uploadError: { message: "boom" } });
-    vi.mocked(createServiceClient).mockReturnValue(s.client as never);
-    const res = await POST(req(valid, [new File([JPEG], "a.jpg", { type: "image/jpeg" })]));
-    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toMatchObject({ ok: true, filesUploaded: 0, filesFailed: 0 });
+    expect(s.upload).not.toHaveBeenCalled();
     expect(s.fileInsert).not.toHaveBeenCalled();
-    expect(vi.mocked(reportError)).toHaveBeenCalledWith(expect.anything(), "marketing:zh-intake:upload");
-  });
-
-  it("removes the uploaded object when its file row cannot be written", async () => {
-    const s = svc({ fileInsertError: { message: "row failed" } });
-    vi.mocked(createServiceClient).mockReturnValue(s.client as never);
-    const res = await POST(req(valid, [new File([JPEG], "a.jpg", { type: "image/jpeg" })]));
-    expect(res.status).toBe(200);
-    await expect(res.json()).resolves.toMatchObject({ ok: true, filesUploaded: 0, filesFailed: 1 });
-    const [key] = s.upload.mock.calls[0]!;
-    expect(s.remove).toHaveBeenCalledWith([key]);
-    expect(vi.mocked(reportError)).toHaveBeenCalledWith(expect.anything(), "marketing:zh-intake:file-row");
+    expect(s.remove).not.toHaveBeenCalled();
   });
 
   it("retries the lead_ref on a unique-violation and gives up after 3", async () => {

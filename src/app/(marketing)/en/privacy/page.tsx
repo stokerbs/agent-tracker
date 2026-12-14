@@ -1,18 +1,12 @@
 import type { Metadata } from "next";
 import { PrivacyNotice } from "@/components/marketing/privacy-notice";
-import { getPrivacyNotice, PRIVACY_PATH } from "@/lib/marketing/privacy-notice";
+import { getPrivacyNotice } from "@/lib/marketing/privacy-notice";
+
+import { privacyMetadata } from "@/lib/marketing/privacy-metadata";
 
 const notice = getPrivacyNotice("en");
 
-export const metadata: Metadata = {
-  title: notice.title,
-  description: notice.description,
-  alternates: {
-    canonical: PRIVACY_PATH.en,
-    languages: { th: PRIVACY_PATH.th, en: PRIVACY_PATH.en, "zh-CN": PRIVACY_PATH.zh, "x-default": PRIVACY_PATH.en },
-  },
-  robots: { index: true, follow: true },
-};
+export const metadata: Metadata = privacyMetadata("en");
 
 export default function PrivacyPageEN() {
   return <PrivacyNotice notice={notice} />;

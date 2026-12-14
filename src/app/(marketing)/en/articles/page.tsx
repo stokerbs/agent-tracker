@@ -12,13 +12,14 @@ export const metadata: Metadata = {
   title: "Articles & Resources",
   description:
     "Guides and resources on private investigation in Thailand — infidelity, asset searches, background checks, finding a person, cyber investigations and hiring a detective.",
-  alternates: { canonical: "/en/articles", languages: { en: "/en/articles", th: "/articles", "zh-CN": "/zh/articles" } },
+  alternates: { canonical: "/en/articles", languages: { en: "/en/articles", th: "/articles", "zh-CN": "/zh/articles", "x-default": "/en/articles" } },
   openGraph: {
     type: "website",
     url: "https://detectivepulse.com/en/articles",
     title: "Articles & Resources",
     description: "Guides and resources on private investigation in Thailand.",
     siteName: "Detective Pulse",
+    images: [{ url: "https://detectivepulse.com/api/og", width: 1200, height: 630 }],
   },
 };
 
