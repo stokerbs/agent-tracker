@@ -17,6 +17,7 @@ import { ZhCaseStudies } from "@/components/marketing/zh/zh-case-studies";
 import { ZhServiceJsonLd } from "@/components/marketing/zh/zh-json-ld";
 import { RelatedArticles, type RelatedItem } from "@/components/marketing/related-articles";
 import { zhPageLabel, type ZhPage } from "@/lib/marketing/zh/registry";
+import { EditorialServiceHero, EditorialServiceSections, EditorialServiceDeliverables, EditorialServiceRelated } from "@/components/marketing/editorial-service";
 
 const BASE = "https://detectivepulse.com";
 
@@ -34,6 +35,47 @@ export function ZhMarketingPage({ page, articles = [] }: { page: ZhPage; article
   const isProfile = page.slug === "company-profile";
   const ctaService = page.service;
 
+  // The editorial treatment is restricted to service pages. Contact, partners,
+  // locations and the printable profile continue through their original branches.
+  if (page.kind === "service") {
+    return <div className="dp-editorial dp-editorial-service" data-service-lang="zh">
+      <ZhPageView page={path} service={page.service} kind={page.kind} />
+      <ZhServiceJsonLd page={page} url={`${BASE}${path}`} />
+      <EditorialServiceHero
+        title={page.h1}
+        eyebrow={page.eyebrow}
+        intro={page.intro}
+        breadcrumb={<Breadcrumb items={[{ name: "首页", href: "/zh" }, { name: "服务", href: "/zh#services" }, { name: page.h1 }]} />}
+        actions={<>
+          {page.primaryCta === "wechat" ? <>
+            <WeChatCta placement="hero" service={ctaService} className="dp-editorial-primary" />
+            <Link href="/zh/contact#intake" className="dp-editorial-secondary">预约初步咨询<ArrowRight className="h-4 w-4" /></Link>
+          </> : <>
+            <Link href="/zh/contact#intake" className="dp-editorial-primary">预约初步咨询<ArrowRight className="h-4 w-4" /></Link>
+            <WeChatCta placement="hero" service={ctaService} variant="secondary" className="dp-editorial-secondary" />
+          </>}
+        </>}
+        contacts={<a href="#service-details">服务详情<ArrowRight className="h-4 w-4" /></a>}
+      />
+      <EditorialServiceSections sections={page.sections} />
+      {page.deliverables && <section className="dp-editorial-wrap dp-editorial-service-zh-deliverables">
+        <EditorialServiceDeliverables title="您将收到" items={page.deliverables} />
+      </section>}
+      {page.faq.length > 0 && <div className="dp-editorial-service-faq"><Faq items={page.faq} eyebrow="Briefing · 常见问题" title="常见问题" /></div>}
+      <RelatedArticles heading="相关文章" items={articles} lang="en" />
+      <EditorialServiceRelated title="相关服务与信息" items={page.related.map((slug) => ({ href: `/zh/${slug}`, title: zhPageLabel(slug) }))} />
+      <section className="dp-editorial-service-consultation dp-editorial-service-zh-consultation">
+        <div className="dp-editorial-wrap dp-editorial-service-consultation-inner">
+          <p className="dp-editorial-eyebrow">立案 · 联系我们</p>
+          <h2>免费咨询，24 小时内回复</h2>
+          <p className="dp-editorial-service-consultation-intro">描述您的情况，我们如实告诉您能做什么、需要多久、大约费用。</p>
+          <div className="dp-editorial-service-actions"><WeChatCta placement="service" service={ctaService} className="dp-editorial-primary" /></div>
+          <div className="dp-editorial-service-contact-links"><ZhContactLinks /></div>
+        </div>
+      </section>
+    </div>;
+  }
+
   return (
     <>
       <ZhPageView page={path} service={page.service} kind={page.kind} />
@@ -42,7 +84,7 @@ export function ZhMarketingPage({ page, articles = [] }: { page: ZhPage; article
       {/* Contact uses the shared premium consultation layout. Other registry pages keep their presentation. */}
       {isContact ? <ContactExperience lang="zh" /> : <section className="dp-hero dp-scanline relative border-b border-border/60">
         <div className="mx-auto max-w-5xl px-4 pb-14 pt-10">
-          <Breadcrumb items={[{ name: "首页", href: "/zh" }, { name: page.kind === "location" ? "服务地区" : page.kind === "service" ? "服务" : "了解我们", href: page.kind === "location" ? "/zh#coverage" : page.kind === "service" ? "/zh#services" : "/zh/about" }, { name: page.h1 }]} />
+          <Breadcrumb items={[{ name: "首页", href: "/zh" }, { name: page.kind === "location" ? "服务地区" : "了解我们", href: page.kind === "location" ? "/zh#coverage" : "/zh/about" }, { name: page.h1 }]} />
           <div className="mt-8 max-w-3xl">
             <Eyebrow className="!justify-start">{page.eyebrow}</Eyebrow>
             <h1 className="mt-4 font-serif text-3xl font-bold leading-tight tracking-tight sm:text-5xl">{page.h1}</h1>

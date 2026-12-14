@@ -13,6 +13,9 @@ type Cta = {
 };
 
 export type DetectiveHeroProps = {
+  /** Homepage editorial design, without changing existing campaign landings. */
+  editorial?: boolean;
+  lang?: "th" | "en" | "zh";
   /** Mono "classified" bar */
   caseNo: string;
   statusLabel: string;
@@ -25,6 +28,7 @@ export type DetectiveHeroProps = {
   subtitle: string;
   /** Calls to action, rendered left→right. */
   ctas: Cta[];
+  additionalActions?: ReactNode;
   /** Mono footer line + scroll cue */
   tagline: string;
   scrollLabel: string;
@@ -37,6 +41,7 @@ export type DetectiveHeroProps = {
  * opacity/transform so it introduces no layout shift.
  */
 export function DetectiveHero(p: DetectiveHeroProps) {
+  if (p.editorial) return <EditorialHomeHero {...p} />;
   return (
     <section className="dp-hero dp-scanline relative border-b border-border/60">
       {/* Corner radar sweep */}
@@ -114,4 +119,34 @@ export function DetectiveHero(p: DetectiveHeroProps) {
       </div>
     </section>
   );
+}
+
+
+function EditorialHomeHero(p: DetectiveHeroProps) {
+  const lang = p.lang ?? "th";
+  const services = { th: "ค้นหาบริการ", en: "Explore our services", zh: "查看服务" }[lang];
+  return <section className="dp-home-hero" aria-labelledby="dp-home-title">
+    <div className="dp-home-hero-image" aria-hidden>
+      <Image src="/marketing/editorial/bangkok-dusk.png" alt="" fill priority sizes="100vw" className="dp-home-hero-photo" />
+    </div>
+    <div className="dp-home-hero-overlay" aria-hidden />
+    <div className="dp-editorial-wrap dp-home-hero-inner">
+      <div className="dp-home-hero-copy">
+        <p className="dp-editorial-eyebrow dp-home-hero-eyebrow">PRIVATE INVESTIGATION · THAILAND</p>
+        <h1 id="dp-home-title" className="dp-home-hero-title">
+          <span>{p.titleLead}</span>{" "}<span className="dp-home-hero-accent">{p.titleAccent}</span>{" "}<span className="dp-home-hero-rest">{p.titleRest}</span>
+        </h1>
+        <p className="dp-home-hero-subtitle">{p.subtitle}</p>
+        <div className="dp-home-hero-actions">
+          {p.ctas.map((cta, index) => <TrackedLink key={cta.label} href={cta.href} placement="hero" external={Boolean(cta.external)} className={index === 0 ? "dp-editorial-primary dp-home-hero-primary" : "dp-home-hero-contact"}>
+            {cta.icon}{cta.label}{index === 0 && <span aria-hidden className="dp-home-cta-arrow">→</span>}
+          </TrackedLink>)}
+          {p.additionalActions}
+        </div>
+        <a href="#services" className="dp-home-hero-services">{services}<span aria-hidden>→</span></a>
+        <p className="dp-home-hero-motto">{p.tagline}</p>
+      </div>
+      <span className="dp-home-location" aria-hidden>BANGKOK · THAILAND</span>
+    </div>
+  </section>;
 }

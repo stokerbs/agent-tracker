@@ -1,13 +1,15 @@
 import { OwnerAnalytics } from "@/components/marketing/owner-analytics";
+import Image from "next/image";
 import { Crosshair } from "lucide-react";
 import { ContactFab } from "@/components/marketing/contact-fab";
 import { AssistantWidget } from "@/components/marketing/assistant-widget";
 import { StickyContactBar } from "@/components/marketing/sticky-contact-bar";
 import { ExitIntent } from "@/components/marketing/exit-intent";
-import { SiteNav, SiteFooterLinks, SiteBrand, SiteFooterBranding, SiteFooterPrivacy, SiteServiceDescriptor } from "@/components/marketing/site-nav";
+import { SiteNav, SiteFooterLinks, SiteBrand, SiteFooterBranding, SiteFooterPrivacy, SiteServiceDescriptor, EditorialContactDock } from "@/components/marketing/site-nav";
 import { FACTS } from "@/lib/marketing/facts";
 import { AttributionCapture } from "@/components/marketing/attribution-capture";
 import { MarketingDocumentLanguage } from "@/components/marketing/document-language";
+import "./editorial-theme.css";
 
 /**
  * Shared public marketing chrome (header + footer) for detectivepulse.com.
@@ -28,7 +30,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
       <div className="relative z-10">
         {/* Status strip */}
-        <div className="border-b border-border/50 bg-background/60 backdrop-blur">
+        <div className="dp-site-status border-b border-border/50 bg-background/60 backdrop-blur">
           <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
             <SiteServiceDescriptor />
             <span className="hidden sm:inline text-primary/70">Confidential // Detective Pulse</span>
@@ -37,7 +39,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* Header */}
-        <header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-md print:hidden">
+        <header className="dp-site-header sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-md print:hidden">
           <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5">
             <SiteBrand />
             <SiteNav />
@@ -48,11 +50,12 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         <OwnerAnalytics />
 
         {/* Footer */}
-        <footer className="border-t border-border/60 bg-background/60 print:hidden">
+        <footer className="dp-site-footer border-t border-border/60 bg-background/60 print:hidden">
           <div className="mx-auto max-w-5xl px-4 pb-40 pt-8 lg:pb-8">
             <div className="dp-hairline mb-6" />
             <div className="flex flex-col items-center gap-2 text-center">
-              <span className="flex items-center gap-2 font-serif text-base font-bold">
+              <Image src="/marketing/logo.png" width={402} height={111} sizes="196px" alt="Detective Pulse" className="dp-editorial-brand-image" />
+              <span className="dp-legacy-brand flex items-center gap-2 font-serif text-base font-bold">
                 <Crosshair className="h-4 w-4 text-primary" />
                 Detective<span className="text-primary">Pulse</span>
               </span>
@@ -73,6 +76,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         <StickyContactBar />
         <ExitIntent />
       </div>
+      <EditorialContactDock />
     </div>
   );
 }

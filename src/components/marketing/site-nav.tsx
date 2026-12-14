@@ -1,14 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
-import { ChevronDown, Crosshair } from "lucide-react";
+import { ArrowRight, ChevronDown, Crosshair, Menu, X } from "lucide-react";
 import { LangSwitch } from "@/components/marketing/lang-switch";
 import { WeChatCta } from "@/components/marketing/zh/wechat-cta";
 import { useMarketingLang } from "@/components/marketing/use-marketing-lang";
 import { ZH_NAV } from "@/lib/marketing/zh/nav";
 import { TH_NAV, EN_NAV, type NavLink } from "@/lib/marketing/nav";
 import { CONTACT } from "@/lib/marketing/contact";
+import { TrackedLink } from "@/components/marketing/tracked-link";
+import { LineIcon, WhatsAppIcon } from "@/components/marketing/brand-icons";
 
 /**
  * Header navigation, switched by the marketing language in the URL. Every
@@ -17,7 +20,7 @@ import { CONTACT } from "@/lib/marketing/contact";
  * (its primary conversion path). All hrefs are decoded, non-trailing-slash
  * paths so no click lands on a 308.
  */
-export function SiteNav() {
+function LegacySiteNav() {
   const lang = useMarketingLang();
   if (lang === "zh") return <ZhNav />;
   const nav = lang === "en" ? EN_NAV : TH_NAV;
@@ -32,6 +35,66 @@ export function SiteNav() {
       <LangSwitch />
     </nav>
   );
+}
+
+/** Editorial navigation is an opt-in presentation; existing destinations stay intact. */
+export function SiteNav() {
+  return <><div className="dp-legacy-navigation"><LegacySiteNav /></div><EditorialNavigation /></>;
+}
+
+function EditorialNavigation() {
+  const lang = useMarketingLang();
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const ref = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const th = lang === "th";
+  const zh = lang === "zh";
+  const nav = th ? TH_NAV : EN_NAV;
+  const services: NavLink[] = zh
+    ? [...ZH_NAV.services, { slug: "partners", label: "律师与事务所合作" }].map(x => ({ href: `/zh/${x.slug}`, label: x.label }))
+    : [...nav.services, { href: th ? "/สำหรับทนายความ" : "/en/for-law-firms", label: th ? "สำหรับทนายความ" : "For lawyers & law firms" }];
+  const primary: NavLink[] = zh ? ZH_NAV.primary.map(x => ({ href: `/zh/${x.slug}`, label: x.label })) : [...nav.primary];
+  const articleHref = zh ? "/zh/articles" : th ? "/articles" : "/en/articles";
+  if (!primary.some(x => x.href === articleHref)) primary.push({ href: articleHref, label: zh ? "文章" : th ? "บทความ" : "Articles" });
+  const contactHref = th ? "/ติดต่อนักสืบ" : `/${lang}/contact`;
+  const cta = th ? "ปรึกษาเบื้องต้น" : zh ? "初步咨询" : "Initial consultation";
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, [open]);
+  return <div className="dp-editorial-navigation relative" ref={ref} onKeyDown={event => {
+    if (event.key === "Escape" && open) { setOpen(false); button.current?.focus(); }
+  }} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false); }}>
+    <nav className="dp-editorial-desktop-nav" aria-label={th ? "เมนูหลัก" : zh ? "主导航" : "Main navigation"}>
+      <ServicesDropdown label={th ? "บริการ" : zh ? "服务" : "Services"} items={services} />
+      {primary.filter(x => x.href !== contactHref).slice(0, 5).map(x => <Link key={x.href} href={x.href} prefetch={false}>{x.label}</Link>)}
+    </nav>
+    <LangSwitch />
+    <Link href={contactHref} prefetch={false} className="dp-editorial-header-cta">{cta}<ArrowRight className="ml-2 h-3.5 w-3.5" aria-hidden /></Link>
+    <button type="button" className="dp-editorial-menu-button" ref={button} aria-label={th ? "เมนู" : zh ? "菜单" : "Menu"} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(v => !v)}>
+      {open ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
+    </button>
+    {open && <nav id={panelId} className="dp-editorial-mobile-menu" aria-label={th ? "เมนูเว็บไซต์" : zh ? "网站菜单" : "Website menu"}>
+      {primary.map(x => <Link key={x.href} href={x.href} prefetch={false} onClick={() => setOpen(false)}>{x.label}</Link>)}
+      <p className="dp-editorial-menu-caption">{th ? "บริการของเรา" : zh ? "调查服务" : "Our services"}</p>
+      {services.map(x => <Link key={x.href} href={x.href} prefetch={false} onClick={() => setOpen(false)}>{x.label}</Link>)}
+      <Link href={contactHref} className="dp-editorial-primary" onClick={() => setOpen(false)}>{cta}<ArrowRight className="h-4 w-4" aria-hidden /></Link>
+    </nav>}
+  </div>;
+}
+
+export function EditorialContactDock() {
+  const lang = useMarketingLang();
+  const href = lang === "th" ? "/ติดต่อนักสืบ#contact" : lang === "zh" ? "/zh/contact#intake" : "/en/contact#contact";
+  return <nav className="dp-editorial-dock print:hidden" aria-label={lang === "th" ? "ช่องทางปรึกษาด่วน" : lang === "zh" ? "快捷咨询" : "Quick consultation"}>
+    {lang === "zh" ? <WeChatCta placement="sticky" variant="secondary" label="微信咨询" className="dp-editorial-secondary" /> : <TrackedLink href={lang === "th" ? CONTACT.lineUrl : CONTACT.whatsappUrl} placement="sticky" className="dp-editorial-secondary">
+      {lang === "th" ? <LineIcon aria-hidden /> : <WhatsAppIcon aria-hidden />}{lang === "th" ? "LINE" : "WhatsApp"}
+    </TrackedLink>}
+    <Link href={href} prefetch={false} className="dp-editorial-primary">{lang === "th" ? "ปรึกษาเบื้องต้น" : lang === "zh" ? "初步咨询" : "Initial consultation"}<ArrowRight aria-hidden /></Link>
+  </nav>;
 }
 
 /** Click-to-open dropdown (closes on outside click). Shared by all languages. */
@@ -137,11 +200,12 @@ export function SiteBrand() {
   const href = lang === "th" ? "/" : `/${lang}`;
   const label = { th: "Detective Pulse หน้าแรก", en: "Detective Pulse home", zh: "Detective Pulse 首页" }[lang];
   return (
-    <Link href={href} aria-label={label} className="group flex min-h-11 shrink-0 items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-md border border-primary/40 bg-primary/10 text-primary transition-colors group-hover:border-primary/70">
+    <Link href={href} aria-label={label} className="dp-site-brand group flex min-h-11 shrink-0 items-center gap-2.5">
+      <Image src="/marketing/logo.png" width={402} height={111} sizes="(max-width:640px) 160px, 196px" alt="Detective Pulse" className="dp-editorial-brand-image" />
+      <span className="dp-legacy-brand flex h-9 w-9 items-center justify-center rounded-md border border-primary/40 bg-primary/10 text-primary transition-colors group-hover:border-primary/70">
         <Crosshair className="h-5 w-5" aria-hidden />
       </span>
-      <span className="hidden font-serif text-lg font-bold tracking-tight sm:inline">
+      <span className="dp-legacy-brand hidden font-serif text-lg font-bold tracking-tight sm:inline">
         Detective<span className="text-primary">Pulse</span>
       </span>
     </Link>
