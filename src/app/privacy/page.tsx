@@ -128,10 +128,17 @@ export default async function PrivacyPolicyPage() {
             We use these reports only to show the owner how the website and advertising perform.
             We do not sell Google data, use it for ad targeting or model training, or combine it with
             investigation records.</p>
-          <p>Vercel processes the reports on our behalf when the owner opens the dashboard.
-            The reporting feature does not save a copy of the totals in its database. During sign-in,
-            an encrypted cookie protects the authorization process for up to 10 minutes. For repeat access,
-            Supabase stores an encrypted Google Analytics refresh token and a hashed owner identifier.
+          <p>Vercel processes these reports when the owner opens the dashboard and during the
+            daily marketing check at 06:00 Bangkok time. The dashboard also checks Analytics key events,
+            its Google Ads link, conversion settings, campaign counts and month-to-date costs to help the
+            owner review tracking. These checks cannot change ads, billing or budgets.</p>
+          <p>The private marketing workspace in Supabase retains daily totals for page views, form events,
+            contact clicks, impressions, ad clicks and cost, plus operational status. Its eleven automated
+            roles use those totals for internal reports and recommendations available to the owner. We keep
+            this history until the owner requests its removal using the contact below. Revoking access
+            stops future reads from that connection and does not erase past reports.</p>
+          <p>During sign-in, an encrypted cookie protects the authorization process for up to 10 minutes.
+            For repeat access, Supabase stores an encrypted Google Analytics refresh token and a hashed owner identifier.
             A separate key on the server protects the token. Reconnecting replaces the previous
             authorization stored for that owner.</p>
           <p>The owner can revoke Google Analytics access through{" "}

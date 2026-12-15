@@ -1,5 +1,6 @@
 import "server-only";
 import { headers } from "next/headers";
+import { Preflight } from "./PreflightPanel";
 import { summary } from "./google-summary";
 
 import { ConnectAnalytics } from "./ConnectAnalytics";
@@ -11,7 +12,7 @@ export async function GoogleReports({en,actor,paused,hasPin}:Props){
   const jwt=h.get("x-vercel-oidc-token") || process.env.VERCEL_OIDC_TOKEN;
   if(paused)return null;
   const ga=await ownerToken(actor);
-  const r=await summary(process.env.DP_GOOGLE_REPORTS_V1,jwt,Date.now(),ga.token??null);
+  const r=await summary(process.env.DP_GOOGLE_REPORTS_V1,jwt,Date.now(),ga.token??null,"review");
   const t=(th:string,english:string)=>en?english:th;
   const labels={
     setup:t("รอเชื่อมต่อบัญชี","Awaiting configuration"),
@@ -44,5 +45,6 @@ export async function GoogleReports({en,actor,paused,hasPin}:Props){
       {card("Google Ads",r.ads,[t("การแสดงผล","Impressions"),t("คลิก","Clicks"),t("ค่าโฆษณา (บาท)","Ad cost (THB)")])}
     </div>
     <p className="mt-2 text-xs text-muted-foreground">{t("— หมายถึงไม่มีค่าที่รายงาน แยกจาก CSV และไม่นับการคลิกเป็นลูกค้า","— means unreported. Separate from CSV. Clicks are not customers.")}</p>
+    <Preflight en={en} data={"review" in r ? r.review : null} />
   </details>;
 }

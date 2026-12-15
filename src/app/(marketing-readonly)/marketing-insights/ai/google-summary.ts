@@ -1,4 +1,5 @@
 import "server-only";
+import { preflight, type PreflightResult } from "./preflight";
 import { z } from "zod";
 
 const config = z.object({
@@ -25,7 +26,13 @@ function period(now:number){
   const end=day(local);
   return {start,end,since:Date.parse(start+"T00:00:00+07:00"),now};
 }
-type Window = ReturnType<typeof period>;
+type Window = ReturnType<typeof period> & {closed?:boolean};
+type Readers = Pick<Parameters<typeof preflight>[0],"gaGet"|"search">;
+function yesterday(now:number):Window{
+  const label=day(now+7*3600000-86400000);
+  const since=Date.parse(label+"T00:00:00+07:00");
+  return {start:label,end:label,since,now:since+86400000-1,closed:true};
+}
 const bearer=z.string().min(1).max(16384);
 async function request(url:string, signal:AbortSignal, token?:string, body?:unknown) {
   const response=await fetch(url,{
@@ -81,8 +88,9 @@ export async function verifyAnalytics(token:string){
   check(c.ga);
   await checkProperty(c,token,AbortSignal.timeout(6500));
 }
-async function analytics(c:Config,token:string,w:Window,signal:AbortSignal):Promise<Result>{
+async function analytics(c:Config,token:string,w:Window,signal:AbortSignal,readers?:Readers):Promise<Result>{
   const {prop,p}=await checkProperty(c,token,signal);
+  if(readers)readers.gaGet=suffix=>request("https://analyticsadmin.googleapis.com/v1beta/"+prop+"/"+suffix,signal,token);
   const fields=["dateHour","streamId","hostName","eventName"];
   const include=(fieldName:string,values:string[])=>({filter:{fieldName,inListFilter:{values,caseSensitive:true}}});
   const r=report.parse(await request("https://analyticsdata.googleapis.com/v1beta/"+prop+":runReport",signal,token,{
@@ -103,8 +111,8 @@ async function analytics(c:Config,token:string,w:Window,signal:AbortSignal):Prom
     check(!seen.has(key) && /^\d{10}$/.test(hour) && id===c.stream && hosts.includes(host) && names.includes(event));
     seen.add(key);
     const at=Date.UTC(+hour.slice(0,4),+hour.slice(4,6)-1,+hour.slice(6,8),+hour.slice(8));
-    check(at<=w.now && new Date(at).toISOString().replace(/\D/g,"").startsWith(hour));
-    if(at<w.since)continue;
+    check((at<=w.now || (w.closed && day(at)===day(w.now))) && new Date(at).toISOString().replace(/\D/g,"").startsWith(hour));
+    if(at<w.since || at>w.now)continue;
     const i=names.indexOf(event);
     values[i]=(values[i]??0)+row.metricValues[0].value;
     check(Number.isSafeInteger(values[i]));
@@ -112,12 +120,12 @@ async function analytics(c:Config,token:string,w:Window,signal:AbortSignal):Prom
   return values.some(v=>v!==null)?{state:"ok",values}:unavailable("empty");
 }
 
-async function ads(c:Config,token:string,w:Window,signal:AbortSignal):Promise<Result>{
+async function ads(c:Config,token:string,w:Window,signal:AbortSignal,readers?:Readers):Promise<Result>{
   const url="https://googleads.googleapis.com/v26/customers/"+c.customer+"/googleAds:search";
-  const search=async(query:string)=>{
-    const r=z.object({results:z.array(z.unknown()).optional(),nextPageToken:z.string().optional()})
+  const search=async(query:string,strict=false)=>{
+    const r=z.object({error:z.never().optional(),results:z.array(z.unknown()).optional(),nextPageToken:z.string().optional()})
       .parse(await request(url,signal,token,{query}));
-    check(!r.nextPageToken,"partial");
+    check((!strict||Array.isArray(r.results))&&!r.nextPageToken,"partial");
     return r.results??[];
   };
   const info=await search("SELECT customer.id, customer.currency_code, customer.time_zone, customer.manager, customer.test_account, customer.status FROM customer");
@@ -125,6 +133,10 @@ async function ads(c:Config,token:string,w:Window,signal:AbortSignal):Promise<Re
   const {customer:a}=z.object({customer:z.object({id:z.string(),currencyCode:z.string(),timeZone:z.string(),
     manager:z.boolean(),testAccount:z.boolean(),status:z.string()})}).parse(info[0]);
   check(a.id===c.customer && a.currencyCode==="THB" && a.timeZone==="Asia/Bangkok" && !a.manager && !a.testAccount && a.status==="ENABLED");
+  if(readers)readers.search=async query=>{
+    check(/^SELECT /.test(query) && !query.includes(";"));
+    return search(query,true);
+  };
   const rows=await search("SELECT customer.id, metrics.impressions, metrics.clicks, metrics.cost_micros FROM customer WHERE segments.date BETWEEN '"+w.start+"' AND '"+w.end+"'");
   if(!rows.length)return unavailable("empty");
   check(rows.length===1,"partial");
@@ -132,12 +144,14 @@ async function ads(c:Config,token:string,w:Window,signal:AbortSignal):Promise<Re
     impressions:integer.optional(),clicks:integer.optional(),costMicros:integer.optional()
   }).optional()}).parse(rows[0]);
   check(customer.id===c.customer);
-  const values=[m?.impressions??null,m?.clicks??null,m?.costMicros===undefined?null:m.costMicros/1e6];
+  const values=[m?.impressions??null,m?.clicks??null,m?.costMicros===undefined?null:w.closed?m.costMicros:m.costMicros/1e6];
   return values.some(v=>v!==null)?{state:"ok",values}:unavailable("empty");
 }
 
-export async function summary(raw:string|undefined,jwt:string|undefined,now=Date.now(),ownerGA?:string|null){
-  const w=period(now);
+export async function summary(raw:string|undefined,jwt:string|undefined,now=Date.now(),ownerGA?:string|null,
+  mode:"view"|"review"|"daily"="view"){
+  const w=mode==="daily"?yesterday(now):period(now);
+  const readers:Readers|undefined=mode==="review"?{}:undefined;
   const both=(state:Issue)=>({start:w.start,end:w.end,ga:unavailable(state),ads:unavailable(state)});
   let c:Config;
   try{c=config.parse(JSON.parse(raw??""));}catch{return both("setup");}
@@ -150,14 +164,24 @@ export async function summary(raw:string|undefined,jwt:string|undefined,now=Date
     if(!enabled)return unavailable("setup");
     try{
       if(scope==="analytics.readonly" && ownerGA!==undefined){
-        return ownerGA ? await load(c,ownerGA,w,signal) : unavailable("setup");
+        return ownerGA ? await load(c,ownerGA,w,signal,readers) : unavailable("setup");
       }
       const access=await service;
       if(!access)return unavailable("identity");
       const token=await scopedToken(c.account,access,scope,signal);
-      return await load(c,token,w,signal);
+      return await load(c,token,w,signal,readers);
     }catch(e){return unavailable(e instanceof Problem?e.issue:"unavailable");}
   }
   const [ga,ad]=await Promise.all([read(c.ga,"analytics.readonly",analytics),read(c.ads,"adwords",ads)]);
-  return {start:w.start,end:w.end,ga,ads:ad};
+  const result={start:w.start,end:w.end,ga,ads:ad};
+  if(!readers)return result;
+  const review:PreflightResult=await preflight({property:c.property,customer:c.customer,today:w.end,...readers});
+  return {...result,review};
+}
+
+export async function dailyTotals(jwt:string|undefined,token:string|null,now=Date.now()){
+  const r=await summary(process.env.DP_GOOGLE_REPORTS_V1,jwt,now,token,"daily");
+  const [views,leads,contacts]=r.ga.state==="ok"?r.ga.values:[null,null,null];
+  const [impressions,clicks,costMicros]=r.ads.state==="ok"?r.ads.values:[null,null,null];
+  return {day:r.start,views,leads,contacts,impressions,clicks,costMicros};
 }
