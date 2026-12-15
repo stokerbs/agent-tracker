@@ -9,7 +9,7 @@ import {
   Radio,
   Users,
 } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
@@ -43,6 +43,7 @@ export default async function Home() {
   const host = (await headers()).get("host");
   if (isMarketingHost(host)) return <MarketingHome />;
 
+  const th = (await getLocale()) === "th";
   const t = await getTranslations("home");
   const tMeta = await getTranslations("meta");
 
@@ -113,6 +114,22 @@ export default async function Home() {
               </p>
             </div>
           ))}
+        </section>
+        <section aria-labelledby="reports-heading" className="mt-6 rounded-xl border bg-card p-6 sm:flex sm:items-center sm:justify-between sm:gap-8">
+          <div className="max-w-2xl">
+            <h2 id="reports-heading" className="flex items-center gap-2 font-semibold">
+              <Activity aria-hidden="true" className="h-5 w-5 shrink-0 text-primary" />
+              Detective Pulse Reports
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              {th
+                ? "เจ้าของแอปเชื่อม Google Analytics แบบอ่านอย่างเดียวเพื่อดูจำนวนครั้งที่เปิดหน้าเว็บ ส่งแบบฟอร์ม และคลิกติดต่อบน detectivepulse.com พร้อมดูยอดรวมจาก Google Ads ที่เชื่อมแยกไว้"
+                : "The app owner can connect Google Analytics for read-only reports on page views, form submissions and contact clicks at detectivepulse.com. Google Ads totals come from a separate connection."}
+            </p>
+          </div>
+          <a className="mt-3 inline-flex min-h-11 shrink-0 items-center text-sm font-medium text-primary underline underline-offset-4 sm:mt-0" href="https://detectivepulse.app/privacy">
+            {th ? "นโยบายความเป็นส่วนตัว" : "Privacy Policy"}
+          </a>
         </section>
       </main>
 

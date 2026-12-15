@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return privacyMetadata("th");
 }
 
-const UPDATED = "1 July 2026";
+const UPDATED = "15 December 2026";
 const CONTACT_EMAIL = CONTACT.email;
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -115,6 +115,35 @@ export default async function PrivacyPolicyPage() {
             <li><strong>Google Firebase</strong> — push-notification delivery.</li>
             <li><strong>Anthropic</strong> — AI processing of documents you submit to case intake.</li>
           </ul>
+        </Section>
+
+        <Section title="Detective Pulse Reports and Google data">
+          <p>Only the app owner can connect Google Analytics. The read-only permission covers the
+            Analytics properties the chosen Google account can access. Our app queries only the configured
+            detectivepulse.com property. We check its time zone, web stream, measurement ID and domain,
+            then use hourly event counts to display totals for page views, form submissions and contact
+            clicks in Bangkok time.</p>
+          <p>A separate read-only Google Ads connection supplies impressions, clicks and ad cost.
+            We check the configured account, currency and time zone before displaying those totals.
+            We use these reports only to show the owner how the website and advertising perform.
+            We do not sell Google data, use it for ad targeting or model training, or combine it with
+            investigation records.</p>
+          <p>Vercel processes the reports on our behalf when the owner opens the dashboard.
+            The reporting feature does not save a copy of the totals in its database. During sign-in,
+            an encrypted cookie protects the authorization process for up to 10 minutes. For repeat access,
+            Supabase stores an encrypted Google Analytics refresh token and a hashed owner identifier.
+            A separate key on the server protects the token. Reconnecting replaces the previous
+            authorization stored for that owner.</p>
+          <p>The owner can revoke Google Analytics access through{" "}
+            <a className="text-primary underline" href="https://myaccount.google.com/connections" rel="noreferrer">Google Account connections</a>.
+            This does not affect the separate Google Ads connection or erase the encrypted token.
+            We retain the token for the connection
+            until it is replaced or removed. To request removal of the token and its associated identifier,
+            email <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary underline">{CONTACT_EMAIL}</a>.
+            Please do not send passwords or tokens.</p>
+          <p>Our use and transfer of information received from Google APIs follow the{" "}
+            <a className="text-primary underline" href="https://developers.google.com/terms/api-services-user-data-policy" rel="noreferrer">Google API Services User Data Policy</a>,
+            including the Limited Use requirements.</p>
         </Section>
 
         <Section title="Data retention">
