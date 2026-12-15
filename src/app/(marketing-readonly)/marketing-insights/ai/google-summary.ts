@@ -64,7 +64,7 @@ const report=z.object({
   rows:z.array(z.object({dimensionValues:z.array(z.object({value:z.string()})).length(4),
     metricValues:z.array(z.object({value:integer})).length(1)})).optional()
 });
-async function analytics(c:Config,token:string,w:Window,signal:AbortSignal):Promise<Result>{
+async function checkProperty(c:Config,token:string,signal:AbortSignal){
   const prop="properties/"+c.property;
   const stream=prop+"/dataStreams/"+c.stream;
   const admin="https://analyticsadmin.googleapis.com/v1beta/";
@@ -74,6 +74,15 @@ async function analytics(c:Config,token:string,w:Window,signal:AbortSignal):Prom
     defaultUri:z.string(),measurementId:z.string()})}).parse(b);
   check(p.name===prop && p.timeZone==="Etc/UTC" && s.name===stream && s.type==="WEB_DATA_STREAM"
     && s.webStreamData.measurementId===c.tag && hosts.includes(new URL(s.webStreamData.defaultUri).host));
+  return {prop,p};
+}
+export async function verifyAnalytics(token:string){
+  const c=config.parse(JSON.parse(process.env.DP_GOOGLE_REPORTS_V1??""));
+  check(c.ga);
+  await checkProperty(c,token,AbortSignal.timeout(6500));
+}
+async function analytics(c:Config,token:string,w:Window,signal:AbortSignal):Promise<Result>{
+  const {prop,p}=await checkProperty(c,token,signal);
   const fields=["dateHour","streamId","hostName","eventName"];
   const include=(fieldName:string,values:string[])=>({filter:{fieldName,inListFilter:{values,caseSensitive:true}}});
   const r=report.parse(await request("https://analyticsdata.googleapis.com/v1beta/"+prop+":runReport",signal,token,{
@@ -127,20 +136,27 @@ async function ads(c:Config,token:string,w:Window,signal:AbortSignal):Promise<Re
   return values.some(v=>v!==null)?{state:"ok",values}:unavailable("empty");
 }
 
-export async function summary(raw:string|undefined,jwt:string|undefined,now=Date.now()){
+export async function summary(raw:string|undefined,jwt:string|undefined,now=Date.now(),ownerGA?:string|null){
   const w=period(now);
   const both=(state:Issue)=>({start:w.start,end:w.end,ga:unavailable(state),ads:unavailable(state)});
   let c:Config;
   try{c=config.parse(JSON.parse(raw??""));}catch{return both("setup");}
   if((!c.ga&&!c.ads)||w.now<w.since)return both("setup");
-  if(!jwt)return both("identity");
   const signal=AbortSignal.timeout(10000);
-  let access:string;
-  try{access=await exchange(c,jwt,signal);}catch{return both("identity");}
+  // Ads uses its existing read-only identity. A connected owner only authorizes GA4.
+  const viaService=c.ads || (c.ga && ownerGA===undefined);
+  const service=viaService && jwt ? exchange(c,jwt,signal).catch(()=>null) : null;
   async function read(enabled:boolean,scope:"analytics.readonly"|"adwords",load:typeof analytics){
     if(!enabled)return unavailable("setup");
-    try{const token=await scopedToken(c.account,access,scope,signal);return await load(c,token,w,signal);}
-    catch(e){return unavailable(e instanceof Problem?e.issue:"unavailable");}
+    try{
+      if(scope==="analytics.readonly" && ownerGA!==undefined){
+        return ownerGA ? await load(c,ownerGA,w,signal) : unavailable("setup");
+      }
+      const access=await service;
+      if(!access)return unavailable("identity");
+      const token=await scopedToken(c.account,access,scope,signal);
+      return await load(c,token,w,signal);
+    }catch(e){return unavailable(e instanceof Problem?e.issue:"unavailable");}
   }
   const [ga,ad]=await Promise.all([read(c.ga,"analytics.readonly",analytics),read(c.ads,"adwords",ads)]);
   return {start:w.start,end:w.end,ga,ads:ad};

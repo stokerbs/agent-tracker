@@ -2,13 +2,19 @@ import "server-only";
 import { headers } from "next/headers";
 import { summary } from "./google-summary";
 
-export async function GoogleReports({en}:{en:boolean}){
+import { ConnectAnalytics } from "./ConnectAnalytics";
+import { ownerToken } from "./ga-store";
+
+type Props={en:boolean,actor:string,paused:boolean,hasPin:boolean};
+export async function GoogleReports({en,actor,paused,hasPin}:Props){
   const h=await headers();
   const jwt=h.get("x-vercel-oidc-token") || process.env.VERCEL_OIDC_TOKEN;
-  const r=await summary(process.env.DP_GOOGLE_REPORTS_V1,jwt);
+  if(paused)return null;
+  const ga=await ownerToken(actor);
+  const r=await summary(process.env.DP_GOOGLE_REPORTS_V1,jwt,Date.now(),ga.token??null);
   const t=(th:string,english:string)=>en?english:th;
   const labels={
-    setup:t("รอตั้งค่าการเชื่อมต่อ","Awaiting configuration"),
+    setup:t("รอเชื่อมต่อบัญชี","Awaiting configuration"),
     identity:t("ยังยืนยันตัวตนแอปกับ Google ไม่ได้","App identity unavailable"),
     denied:t("Google ปฏิเสธสิทธิ์อ่านรายงาน","Read access denied"),
     quota:t("ถึงขีดจำกัดการอ่าน ลองใหม่ภายหลัง","Quota reached. Try later."),
@@ -32,6 +38,7 @@ export async function GoogleReports({en}:{en:boolean}){
   return <details data-sentry-block="" className="mx-auto mb-4 max-w-5xl rounded-xl border border-border bg-card p-4" open>
     <summary className="cursor-pointer font-medium">{t("รายงานจาก Google","Google reports")} · {t("อ่านอย่างเดียว","Read only")}</summary>
     <p className="my-2 text-xs text-muted-foreground">{r.start} – {r.end} · {t("เวลาไทย รวมวันนี้ ข้อมูลอาจล่าช้า","Bangkok, including today. Data may lag.")}</p>
+    <ConnectAnalytics en={en} hasPin={hasPin} state={ga.state} confirmed={r.ga.state==="ok"||r.ga.state==="empty"} />
     <div className="grid gap-3 sm:grid-cols-2">
       {card("GA4",r.ga,[t("การดูหน้าเว็บ","Page views"),t("ส่งแบบฟอร์มสำเร็จ","Lead events"),t("คลิกติดต่อ","Contact clicks")])}
       {card("Google Ads",r.ads,[t("การแสดงผล","Impressions"),t("คลิก","Clicks"),t("ค่าโฆษณา (บาท)","Ad cost (THB)")])}
