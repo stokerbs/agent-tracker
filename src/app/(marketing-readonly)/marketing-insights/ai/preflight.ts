@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { z } from "zod";
 
 type Check = "ok" | "missing" | "review" | "unknown";
@@ -7,6 +8,7 @@ export type PreflightResult = {
   leadKey: Check;
   contactKey: Check;
   leadAction: Check;
+  directAction: Check;
   contactAction: Check;
   campaigns: {enabled:number; paused:number; removed:number} | null;
   mtdThb: number | null;
@@ -31,6 +33,7 @@ const keys = z.object({...complete, keyEvents:z.array(z.object({
   name:z.string(), eventName:z.string().min(1),
 }))});
 const actionRows = z.array(z.object({conversionAction:z.object({
+  id:z.string().regex(/^\d+$/).optional(), category:z.string().optional(),
   status:z.enum(["ENABLED","HIDDEN","REMOVED"]),
   type:z.string().min(1),
   primaryForGoal:z.boolean().optional(),
@@ -56,7 +59,7 @@ function once<T>(matches:T[],check:(x:T)=>boolean):Check {
 // customer, currency and time zone. Never return Google strings or error bodies.
 export async function preflight(ctx:Context):Promise<PreflightResult>{
   const out:PreflightResult={link:"unknown",leadKey:"unknown",contactKey:"unknown",
-    leadAction:"unknown",contactAction:"unknown",campaigns:null,mtdThb:null};
+    leadAction:"unknown",directAction:"unknown",contactAction:"unknown",campaigns:null,mtdThb:null};
   const {gaGet,search,property,customer,today}=ctx;
   if(!/^\d{6,15}$/.test(property)||!/^\d{10}$/.test(customer)||
     !/^\d{4}-\d\d-\d\d$/.test(today)||!Number.isFinite(Date.parse(today))||
@@ -83,7 +86,7 @@ export async function preflight(ctx:Context):Promise<PreflightResult>{
     (async()=>{
       if(!search)return;
       const rows=actionRows.parse(await search(
-        "SELECT conversion_action.status, conversion_action.type, conversion_action.primary_for_goal, "+
+        "SELECT conversion_action.id, conversion_action.category, conversion_action.status, conversion_action.type, conversion_action.primary_for_goal, "+
         "conversion_action.counting_type, conversion_action.google_analytics_4_settings.property_id, "+
         "conversion_action.google_analytics_4_settings.event_name FROM conversion_action "+
         "WHERE conversion_action.status IN ('ENABLED','HIDDEN','REMOVED')"
@@ -92,11 +95,20 @@ export async function preflight(ctx:Context):Promise<PreflightResult>{
         r.type.startsWith("GOOGLE_ANALYTICS_4_")!==!!r.googleAnalytics4Settings))return;
       function action(name:string,primary:boolean):Check {
         const matches=rows.filter(r=>r.googleAnalytics4Settings?.eventName===name);
-        if(matches.length===1 && (matches[0].primaryForGoal===undefined || !matches[0].countingType))return "unknown";
+        if(matches.length===1 && (matches[0].primaryForGoal===undefined || !matches[0].countingType || !matches[0].category))return "unknown";
         return once(matches,r=>r.status==="ENABLED" && r.googleAnalytics4Settings?.propertyId===property &&
+          r.category===(name==="generate_lead"?"SUBMIT_LEAD_FORM":"CONTACT") &&
           r.primaryForGoal===primary && r.countingType==="ONE_PER_CLICK");
       }
-      out.leadAction=action("generate_lead",true);
+      out.leadAction=action("generate_lead",false);
+      // Bind the expected action to its validated Ads customer without exposing IDs in the UI.
+      const web=rows.filter(r=>r.type==="WEBPAGE" && r.category==="SUBMIT_LEAD_FORM");
+      if (!rows.some(r=>r.type==="WEBPAGE" && (!r.id || !r.category)) &&
+          web.every(r=>r.primaryForGoal!==undefined && !!r.countingType)) {
+        out.directAction=once(web,r=>r.status==="ENABLED" && r.primaryForGoal===true &&
+          r.countingType==="ONE_PER_CLICK" &&
+          createHash("sha256").update(customer+"/"+r.id).digest("hex")==="7f896296b373f8b829665d150837c1958e10bbd57a026a9c831c42bbc44fe221");
+      }
       out.contactAction=action("contact_click",false);
     })(),
     (async()=>{

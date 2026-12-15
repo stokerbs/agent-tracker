@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Send, CheckCircle2, Loader2, LockKeyhole } from "lucide-react";
+import { prepareDirectLead } from "@/lib/marketing/direct-ads";
 import { track } from "@/lib/marketing/analytics";
 import { getAttribution } from "@/lib/marketing/attribution";
 import { PRIVACY_PATH } from "@/lib/marketing/privacy-notice";
@@ -88,6 +89,7 @@ export function LeadForm({ lang = "th", defaultCaseType, chineseIntake = false, 
     if ((channel === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) || ((channel === "phone" || channel === "whatsapp") && contact.replace(/\D/g, "").length < 6) || contact.length < 2) {
       setState("error"); setError(t.invalidContact); form.elements.namedItem("contact") instanceof HTMLElement && (form.elements.namedItem("contact") as HTMLElement).focus(); return;
     }
+    const recordDirect = prepareDirectLead();
     submitting.current = true;
     setState("sending"); setError("");
     try {
@@ -126,6 +128,9 @@ export function LeadForm({ lang = "th", defaultCaseType, chineseIntake = false, 
           try {
             if (chineseIntake) track({ event: "zh_intake_submitted", service: category, country: "", budget_range: "", urgency: "", page: "/zh/contact" });
             else track({ event: "lead_submitted", case_type: category, locale: lang });
+          } catch { /* Legacy tracking must not interrupt independent destinations. */ }
+          try { recordDirect(); } catch { /* Keep successful submissions successful. */ }
+          try {
             document.dispatchEvent(new Event("dp-owner-lead-confirmed"));
           } catch { /* Measurement must never change a successful consultation. */ }
         }

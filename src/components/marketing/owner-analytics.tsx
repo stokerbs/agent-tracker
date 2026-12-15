@@ -7,6 +7,7 @@ import { isMarketingHost } from "@/lib/marketing/host";
 import { marketingLanguageForPath } from "@/lib/marketing/document-language";
 import { channelForHref } from "@/lib/marketing/contact-channel";
 import { MEASUREMENT_CONSENT_EVENT, setMeasurementPreferenceFailure } from "@/lib/marketing/measurement-consent";
+import { syncDirectAds } from "@/lib/marketing/direct-ads";
 import { captureAttribution } from "@/lib/marketing/attribution";
 
 const id = "G-WKWQML3W09";
@@ -16,19 +17,19 @@ const copy = {
   th: {
     ask: "ให้ Detective Pulse ใช้คุกกี้ Google Analytics เพิ่มเติมเพื่อวัดการเข้าชม การกดติดต่อ และการส่งคำขอสำเร็จไหม",
     stats: "เฉพาะสถิติ", ads: "สถิติและวัดผลโฆษณา",
-    scope: "ตัวเลือกวัดผลโฆษณาอนุญาตคุกกี้และการส่งรหัสคลิกให้ Google เพื่อวัดผล โดยไม่ใช้ทำโฆษณาเฉพาะบุคคล ระบบเพิ่มเติมนี้ไม่ส่งเนื้อหาแบบฟอร์ม เปลี่ยนได้ที่ท้ายหน้า",
+    scope: "หากเลือกวัดผลโฆษณา Google Ads จะใช้คุกกี้ รหัสคลิก และสัญญาณเมื่อส่งคำขอสำเร็จ สัญญาณนี้ไม่มีชื่อ ข้อมูลติดต่อ หรือข้อความที่กรอก และไม่ใช้เพื่อโฆษณาเฉพาะบุคคล ปฏิเสธแล้วยังส่งฟอร์มได้ เปลี่ยนตัวเลือกได้ที่ท้ายหน้า",
     no: "ปฏิเสธ", settings: "ตั้งค่าการวัดผลเพิ่มเติม", privacy: "ความเป็นส่วนตัว",
   },
   en: {
     ask: "Allow additional Google Analytics cookies to measure visits, contact clicks and successful requests?",
     stats: "Analytics only", ads: "Analytics and ad measurement",
-    scope: "Ad measurement allows advertising cookies and shares click IDs with Google to measure results, without ad personalization. This additional measurement excludes form contents. Change your choice in the footer.",
+    scope: "With ad measurement, Google Ads uses cookies, click IDs and a signal when a request succeeds. This signal contains no name, contact details or message and is not used for personalized ads. You can decline and still submit the form. Change your choice in the footer.",
     no: "Decline", settings: "Additional analytics settings", privacy: "Privacy",
   },
   "zh-CN": {
     ask: "是否允许使用额外的 Google Analytics Cookie 来统计访问、联系点击和成功提交的咨询？",
     stats: "仅统计", ads: "统计及广告效果衡量",
-    scope: "广告效果衡量允许使用广告 Cookie 并向 Google 发送点击标识符，不用于个性化广告。这项额外统计不包含表单内容。可在页脚更改选择。",
+    scope: "若选择衡量广告效果，Google Ads 将使用 Cookie、点击标识符和提交成功的信号。此信号不含姓名、联系方式或咨询内容，也不用于个性化广告。拒绝后仍可提交表单。您可在页脚更改选择。",
     no: "拒绝", settings: "额外的网站分析设置", privacy: "隐私政策",
   },
 };
@@ -164,6 +165,7 @@ export function OwnerAnalytics() {
     setFooter(document.getElementById("dp-analytics-settings"));
     const sync = (event?: Event) => {
       if (event instanceof StorageEvent && event.key !== key && event.key !== null) return;
+      syncDirectAds();
       setChoice(readChoice());
       captureAttribution();
     };
@@ -200,6 +202,7 @@ export function OwnerAnalytics() {
       try { localStorage.removeItem(key); } catch { /* Current document takes precedence. */ }
     }
     setMeasurementPreferenceFailure(localOnly === "no");
+    syncDirectAds();
     setChoice(localOnly ?? value);
     // Apply the same choice to the preserved agency container immediately, and
     // drop saved attribution on refusal/downgrade before any later submission.

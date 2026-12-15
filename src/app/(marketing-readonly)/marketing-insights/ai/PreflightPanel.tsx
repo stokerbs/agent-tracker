@@ -13,7 +13,8 @@ export function Preflight({data,en}:{data?:PreflightResult|null,en:boolean}){
     [t("ลิงก์ GA4 กับ Ads และปิดโฆษณาเฉพาะบุคคล","GA4 linked to Ads with personalization off"),data.link],
     ["GA4 · generate_lead",data.leadKey],
     ["GA4 · contact_click",data.contactKey],
-    [t("Ads · generate_lead หลัก นับหนึ่งครั้ง","Ads · generate_lead primary, count once"),data.leadAction],
+    [t("Ads · ฟอร์มจากแท็กโดยตรง หลัก นับหนึ่งครั้ง","Ads · direct website form primary, count once"),data.directAction],
+    [t("Ads · generate_lead จาก GA4 รอง นับหนึ่งครั้ง","Ads · imported GA4 generate_lead secondary, count once"),data.leadAction],
     [t("Ads · contact_click รอง นับหนึ่งครั้ง","Ads · contact_click secondary, count once"),data.contactAction],
   ] as const;
   const c=data.campaigns;
@@ -33,8 +34,8 @@ export function Preflight({data,en}:{data?:PreflightResult|null,en:boolean}){
       </div>
     </dl>
     <p className="text-xs leading-relaxed text-muted-foreground">{t(
-      "เฉพาะบัญชีที่เชื่อม เวลาไทย ข้อมูลอาจล่าช้า ยังต้องตรวจการส่งเหตุการณ์จริง การระบุที่มา เป้าหมายเฉพาะแคมเปญ การชำระเงิน และงบซ้ำก่อนเปิด",
-      "Linked account only, Bangkok time. Data may lag. Check event delivery, attribution, campaign goals, billing and overlapping spend before launch."
+      "หน้านี้ตรวจการตั้งค่า ยังไม่ยืนยันว่าแท็ก Ads ได้รับเหตุการณ์จริง เฉพาะบัญชีที่เชื่อม เวลาไทย ข้อมูลอาจล่าช้า ยังต้องตรวจการส่งเหตุการณ์จริง การระบุที่มา เป้าหมายเฉพาะแคมเปญ การชำระเงิน และงบซ้ำก่อนเปิด",
+      "Settings only. This does not verify receipt of a direct Ads event. Linked account only, Bangkok time. Data may lag. Check event delivery, attribution, campaign goals, billing and overlapping spend before launch."
     )}</p>
   </details>;
 }

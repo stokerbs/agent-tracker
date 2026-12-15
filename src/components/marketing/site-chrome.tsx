@@ -46,8 +46,8 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main>{children}</main>
         <OwnerAnalytics />
+        <main>{children}</main>
 
         {/* Footer */}
         <footer className="dp-site-footer border-t border-border/60 bg-background/60 print:hidden">

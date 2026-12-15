@@ -34,7 +34,7 @@ export interface PrivacyNotice {
 }
 
 /** ISO date of the last substantive change. */
-export const PRIVACY_UPDATED = "2026-12-13";
+export const PRIVACY_UPDATED = "2026-12-16";
 
 export const PRIVACY_PATH: Record<PrivacyLang, string> = { th: "/privacy", en: "/en/privacy", zh: "/zh/privacy" };
 
@@ -105,7 +105,7 @@ export const PRIVACY_NOTICES: Record<PrivacyLang, PrivacyNotice> = {
       },
       {
         heading: "คุกกี้",
-        body: ["เว็บไซต์ใช้คุกกี้ที่จำเป็นต่อการทำงาน และคุกกี้วิเคราะห์/โฆษณาของ Google ซึ่งโหลดหลังจากหน้าแสดงผลแล้ว คุณสามารถบล็อกคุกกี้ผ่านการตั้งค่าเบราว์เซอร์ได้ โดยเว็บไซต์ยังใช้งานได้ตามปกติ", "การวัดผลเพิ่มเติมของ Detective Pulse ใช้คุกกี้ Google Analytics เมื่อคุณยินยอม เพื่อวัดการเข้าชม การกดติดต่อ และการส่งคำขอสำเร็จ หากเลือกวัดผลโฆษณาด้วย Google จะได้รับรหัสคลิกโฆษณาและใช้คุกกี้เพื่อวัดผล ระบบเพิ่มเติมนี้ไม่ใช้เพื่อโฆษณาเฉพาะบุคคลและไม่ส่งเนื้อหาแบบฟอร์มให้ Google เราจำตัวเลือกไว้บนอุปกรณ์นานถึง 180 วัน เปลี่ยนหรือถอนความยินยอมได้ที่ท้ายหน้า ตัวเลือกนี้ไม่ครอบคลุมแท็กเดิมของเว็บไซต์"],
+        body: ["เว็บไซต์ใช้คุกกี้ที่จำเป็นต่อการทำงาน คุณเลือกได้ว่าจะอนุญาตคุกกี้สถิติและโฆษณาหรือไม่ คุณสามารถบล็อกคุกกี้ผ่านการตั้งค่าเบราว์เซอร์ได้ โดยเว็บไซต์ยังใช้งานได้ตามปกติ", "การวัดผลเพิ่มเติมของ Detective Pulse ใช้คุกกี้ Google Analytics เมื่อคุณยินยอม เพื่อวัดการเข้าชม การกดติดต่อ และการส่งคำขอสำเร็จ หากเลือกวัดผลโฆษณาด้วย Google จะได้รับรหัสคลิกโฆษณาและใช้คุกกี้เพื่อวัดผล ระบบเพิ่มเติมนี้ไม่ใช้เพื่อโฆษณาเฉพาะบุคคลและไม่ส่งเนื้อหาแบบฟอร์มให้ Google เราจำตัวเลือกไว้บนอุปกรณ์นานถึง 180 วัน เปลี่ยนหรือถอนความยินยอมได้ที่ท้ายหน้า ตัวเลือกนี้ควบคุมการโหลดแท็กเดิมด้วย เมื่อคุณยินยอมให้วัดโฆษณา เราจะส่งสัญญาณไปยัง Google Ads โดยตรงเมื่อระบบรับคำขอสำเร็จ โดยไม่ส่งชื่อ ข้อมูลติดต่อ หรือเนื้อหาฟอร์ม การปฏิเสธไม่กระทบการขอคำปรึกษา"],
       },
       {
         heading: "สิทธิของคุณ",
@@ -180,7 +180,7 @@ export const PRIVACY_NOTICES: Record<PrivacyLang, PrivacyNotice> = {
       },
       {
         heading: "Cookies",
-        body: ["The site uses cookies needed for it to work and Google analytics/advertising cookies, which load after the page has rendered. You can block cookies in your browser settings; the site keeps working.", "With consent, Detective Pulse uses additional Google Analytics cookies to measure visits, contact clicks and successful requests. If you also choose ad measurement, Google receives ad click IDs and can use advertising cookies for measurement. This extra measurement excludes form contents and ad personalization. Your device remembers your choice for up to 180 days. Change it or withdraw consent in the footer. This setting does not cover pre-existing site tags."],
+        body: ["The site uses essential cookies. Analytics and advertising cookies are optional. You can block cookies in your browser settings; the site keeps working.", "With consent, Detective Pulse uses additional Google Analytics cookies to measure visits, contact clicks and successful requests. If you also choose ad measurement, Google receives ad click IDs and can use advertising cookies for measurement. This extra measurement excludes form contents and ad personalization. Your device remembers your choice for up to 180 days. Change it or withdraw consent in the footer. Your choice also controls loading of existing tags. With ad measurement enabled, we signal accepted requests directly to Google Ads without sending names, contact details or form contents. Declining does not affect requests for a consultation."],
       },
       {
         heading: "Your rights",
@@ -255,7 +255,7 @@ export const PRIVACY_NOTICES: Record<PrivacyLang, PrivacyNotice> = {
       },
       {
         heading: "Cookie",
-        body: ["网站使用运行所必需的 Cookie 以及 Google 的分析/广告 Cookie（在页面渲染后加载）。您可在浏览器设置中阻止 Cookie，网站仍可正常使用。", "经您同意，Detective Pulse 使用额外的 Google Analytics Cookie 统计访问、联系点击及成功提交的咨询。若您还选择衡量广告效果，Google 将收到广告点击标识符，并可使用广告 Cookie 衡量效果。此项额外统计不包含表单内容，也不用于个性化广告。您的设备最多保存选择 180 天。您可在页脚更改或撤回同意。此设置不涵盖网站原有标签。"],
+        body: ["网站使用必要的 Cookie。您可自行选择是否允许分析和广告 Cookie。您可在浏览器设置中阻止 Cookie，网站仍可正常使用。", "经您同意，Detective Pulse 使用额外的 Google Analytics Cookie 统计访问、联系点击及成功提交的咨询。若您还选择衡量广告效果，Google 将收到广告点击标识符，并可使用广告 Cookie 衡量效果。此项额外统计不包含表单内容，也不用于个性化广告。您的设备最多保存选择 180 天。您可在页脚更改或撤回同意。此设置也控制原有标签的加载。若您选择衡量广告效果，系统接受咨询请求后，我们会直接向 Google Ads 发送成功信号，不发送姓名、联系方式或表单内容。拒绝不会影响您提交咨询。"],
       },
       {
         heading: "您的权利",

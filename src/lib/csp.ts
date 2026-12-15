@@ -35,9 +35,9 @@ export const CSP_BASE: Record<string, string[]> = {
 // configured *inside* the GTM container, so adding a tag in GTM's UI doesn't
 // also require a CSP code change.
 export const CSP_MARKETING_EXTRA: Record<string, string[]> = {
-  "script-src": ["https://www.googletagmanager.com", "https://www.google-analytics.com", "https://googleads.g.doubleclick.net", "https://www.googleadservices.com", "https://connect.facebook.net"],
-  "connect-src": ["https://www.googletagmanager.com", "https://www.google-analytics.com", "https://*.google-analytics.com", "https://*.analytics.google.com", "https://googleads.g.doubleclick.net", "https://google.com", "https://www.google.com", "https://connect.facebook.net", "https://www.facebook.com"],
-  "img-src": ["https://www.google-analytics.com", "https://googleads.g.doubleclick.net", "https://www.facebook.com"],
+  "script-src": ["https://www.google.com", "https://www.googletagmanager.com", "https://www.google-analytics.com", "https://googleads.g.doubleclick.net", "https://www.googleadservices.com", "https://connect.facebook.net"],
+  "connect-src": ["https://www.googleadservices.com", "https://ad.doubleclick.net", "https://pagead2.googlesyndication.com", "https://www.google.co.th", "https://www.googletagmanager.com", "https://www.google-analytics.com", "https://*.google-analytics.com", "https://*.analytics.google.com", "https://googleads.g.doubleclick.net", "https://google.com", "https://www.google.com", "https://connect.facebook.net", "https://www.facebook.com"],
+  "img-src": ["https://www.googletagmanager.com", "https://www.googleadservices.com", "https://www.google.com", "https://www.google.co.th", "https://pagead2.googlesyndication.com", "https://www.google-analytics.com", "https://googleads.g.doubleclick.net", "https://www.facebook.com"],
   // Overrides (not extends) the base 'none' — needed for GTM's <noscript> iframe fallback.
   "frame-src": [
     "https://www.googletagmanager.com",
