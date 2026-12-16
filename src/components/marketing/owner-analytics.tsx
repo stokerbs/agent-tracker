@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { isMarketingHost } from "@/lib/marketing/host";
 import { marketingLanguageForPath } from "@/lib/marketing/document-language";
 import { channelForHref } from "@/lib/marketing/contact-channel";
 import { MEASUREMENT_CONSENT_EVENT, setMeasurementPreferenceFailure } from "@/lib/marketing/measurement-consent";
-import { syncDirectAds } from "@/lib/marketing/direct-ads";
+import { directAdsState, subscribeDirectAds, syncDirectAds } from "@/lib/marketing/direct-ads";
 import { captureAttribution } from "@/lib/marketing/attribution";
 
 const id = "G-WKWQML3W09";
@@ -15,18 +15,21 @@ const key = "dp-site-analytics-v1";
 const duration = 180 * 86400;
 const copy = {
   th: {
+    tagStatus: { off: "การวัดผลโฆษณาปิดอยู่", loading: "กำลังโหลดแท็กโฆษณา", loaded: "โหลดแท็กโฆษณาแล้ว", failed: "โหลดแท็กโฆษณาไม่สำเร็จ" },
     ask: "ให้ Detective Pulse ใช้คุกกี้ Google Analytics เพิ่มเติมเพื่อวัดการเข้าชม การกดติดต่อ และการส่งคำขอสำเร็จไหม",
     stats: "เฉพาะสถิติ", ads: "สถิติและวัดผลโฆษณา",
     scope: "หากเลือกวัดผลโฆษณา Google Ads จะใช้คุกกี้ รหัสคลิก และสัญญาณเมื่อส่งคำขอสำเร็จ สัญญาณนี้ไม่มีชื่อ ข้อมูลติดต่อ หรือข้อความที่กรอก และไม่ใช้เพื่อโฆษณาเฉพาะบุคคล ปฏิเสธแล้วยังส่งฟอร์มได้ เปลี่ยนตัวเลือกได้ที่ท้ายหน้า",
     no: "ปฏิเสธ", settings: "ตั้งค่าการวัดผลเพิ่มเติม", privacy: "ความเป็นส่วนตัว",
   },
   en: {
+    tagStatus: { off: "Ad measurement off", loading: "Loading ad tag", loaded: "Ad tag loaded", failed: "Ad tag failed to load" },
     ask: "Allow additional Google Analytics cookies to measure visits, contact clicks and successful requests?",
     stats: "Analytics only", ads: "Analytics and ad measurement",
     scope: "With ad measurement, Google Ads uses cookies, click IDs and a signal when a request succeeds. This signal contains no name, contact details or message and is not used for personalized ads. You can decline and still submit the form. Change your choice in the footer.",
     no: "Decline", settings: "Additional analytics settings", privacy: "Privacy",
   },
   "zh-CN": {
+    tagStatus: { off: "广告衡量已关闭", loading: "正在加载广告代码", loaded: "广告代码已加载", failed: "广告代码加载失败" },
     ask: "是否允许使用额外的 Google Analytics Cookie 来统计访问、联系点击和成功提交的咨询？",
     stats: "仅统计", ads: "统计及广告效果衡量",
     scope: "若选择衡量广告效果，Google Ads 将使用 Cookie、点击标识符和提交成功的信号。此信号不含姓名、联系方式或咨询内容，也不用于个性化广告。拒绝后仍可提交表单。您可在页脚更改选择。",
@@ -157,6 +160,7 @@ export function OwnerAnalytics() {
   const t = copy[lang];
   const [footer, setFooter] = useState<HTMLElement | null>(null);
   const [choice, setChoice] = useState<Choice | null>(null);
+  const tagStatus = useSyncExternalStore(subscribeDirectAds, directAdsState, directAdsState);
   const [edit, setEdit] = useState(false);
   const measurement = useRef<ReturnType<typeof startMeasurement>>(undefined);
 
@@ -231,6 +235,9 @@ export function OwnerAnalytics() {
   );
   if (!choice) return <div className="border-b border-border/50 print:hidden">{form}</div>;
   return createPortal(edit ? form : (
-    <button type="button" className="min-h-11 text-xs underline" onClick={() => setEdit(true)}>{t.settings}</button>
+    <div className="flex flex-wrap items-center justify-center gap-x-3 text-xs">
+      <span role="status">{t.tagStatus[choice === "ads" ? tagStatus : "off"]}</span>
+      <button type="button" className="min-h-11 underline" onClick={() => setEdit(true)}>{t.settings}</button>
+    </div>
   ), footer);
 }

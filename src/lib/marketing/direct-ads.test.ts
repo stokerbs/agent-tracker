@@ -97,3 +97,65 @@ it("keeps the dispatch inside the server success and honeypot gates, independent
   expect(s).toMatch(/prepareDirectLead\(\)[\s\S]*?await fetch[\s\S]*?acknowledgedLead\(res.ok, data, website\) && !measured.current[\s\S]*?measured.current = true;[\s\S]*?catch [^\n]+\n\s+try \{ recordDirect\(\); \} catch/);
   expect(s.match(/recordDirect\(\)/g)).toHaveLength(1);
 });
+
+it.each(["before", "pending", "blocked", "withdraw", "replace", "expired"])("bounded script recovery: %s", async scenario => {
+  const b = await browser();
+  const states: string[] = [];
+  const stop = b.subscribeDirectAds(() => states.push(b.directAdsState()));
+  b.syncDirectAds();
+  const record = b.prepareDirectLead();
+  const first = b.scripts[0];
+  if (scenario !== "before") record();
+  first.onerror();
+  if (scenario === "before") {
+    expect(b.directAdsState()).toBe("failed");
+    b.syncDirectAds();
+    expect(b.scripts).toHaveLength(1);
+    record();
+  }
+  first.onload(); first.onerror(); record();
+  expect(b.events()).toHaveLength(0);
+  expect(b.scripts).toHaveLength(2);
+  expect(b.scripts[1].src).toBe(first.src);
+  expect(b.fake.dpAdsLayer.filter(a => a[0] === "js")).toHaveLength(1);
+  if (scenario === "withdraw" || scenario === "replace") {
+    b.set("no:" + (Date.now()+30000)); b.syncDirectAds();
+    expect(b.directAdsState()).toBe("off");
+    if (scenario === "replace") { b.set("ads:" + (Date.now()+120000)); b.syncDirectAds(); }
+  }
+  if (scenario === "expired") b.set("ads:1");
+  if (scenario === "blocked") b.scripts[1].onerror();
+  b.scripts[1].onload(); b.scripts[1].onload(); b.scripts[1].onerror();
+  b.syncDirectAds(); b.syncDirectAds(); record();
+  const ok = scenario === "before" || scenario === "pending";
+  expect(b.events()).toHaveLength(ok ? 1 : 0);
+  expect(b.scripts).toHaveLength(2);
+  expect(b.directAdsState()).toBe(ok || scenario === "replace" ? "loaded" : scenario === "blocked" ? "failed" : "off");
+  expect(states.at(-1)).toBe(b.directAdsState());
+  stop();
+});
+
+it("never retries a queued signal when consent changes before the load error", async () => {
+  const b = await browser();
+  b.syncDirectAds(); b.prepareDirectLead()();
+  b.set("no:1"); b.scripts[0].onerror();
+  expect(b.scripts).toHaveLength(1);
+  expect(b.directAdsState()).toBe("off");
+  b.syncDirectAds(); b.set("ads:" + (Date.now()+120000)); b.syncDirectAds();
+  b.scripts[1].onload();
+  expect(b.events()).toHaveLength(0);
+});
+
+it("preserves the original sanitized landing across routes for a single retry", async () => {
+  const b = await browser();
+  b.syncDirectAds();
+  b.scripts[0].onerror();
+  b.fake.location.search = "?message=private&gclid=DifferentClick1234567890";
+  b.prepareDirectLead()();
+  b.scripts[1].onload();
+  const configs = b.fake.dpAdsLayer.filter(a => a[0] === "config");
+  expect(configs).toHaveLength(1);
+  expect(configs[0][2]).toMatchObject({page_location:"https://detectivepulse.com/?gclid=ExampleClickId123456789"});
+  expect(b.events()).toHaveLength(1);
+  expect(JSON.stringify(b.fake.dpAdsLayer)).not.toMatch(/private|DifferentClick/);
+});
