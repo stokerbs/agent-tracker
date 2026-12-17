@@ -9,6 +9,7 @@ import {
   PhoneCall, Mail, MessageCircle, ArrowRight, PlayCircle, Crosshair, Fingerprint, Star,
 } from "lucide-react";
 import { SiteChrome } from "@/components/marketing/site-chrome";
+import { inquiryHours } from "./inquiry-hours";
 import { DetectiveHero } from "@/components/marketing/detective-hero";
 import { StatBand } from "@/components/marketing/stat-band";
 import { Eyebrow, FileTag, Stamp, CornerTicks } from "@/components/marketing/ui";
@@ -246,7 +247,7 @@ export function MarketingHome() {
 
         <div className="relative mx-auto max-w-3xl px-4 py-20 text-center">
           <Stamp className="mb-6">Confidential</Stamp>
-          <SectionHeading eyebrow="PRIVATE CONSULTATION" title="ปรึกษาเรื่องของคุณกับทีมนักสืบ" sub="ปรึกษาเบื้องต้นได้ทุกเคส เป็นความลับ — กรอกข้อมูลให้เราติดต่อกลับ หรือทักแชทได้เลย" />
+          <SectionHeading eyebrow="PRIVATE CONSULTATION" title="ปรึกษาเรื่องของคุณกับทีมนักสืบ" sub={"ปรึกษาเป็นการส่วนตัวและเป็นความลับ " + inquiryHours.th.detail} />
           <div className="mt-8">
             <LeadForm lang="th" />
           </div>

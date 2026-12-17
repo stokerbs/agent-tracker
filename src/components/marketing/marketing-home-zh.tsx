@@ -7,6 +7,7 @@ import {
   FileCheck2, Receipt, Lock, ArrowRight, Crosshair, Fingerprint, Star, CheckCircle2,
 } from "lucide-react";
 import { FileTag, Stamp, CornerTicks } from "@/components/marketing/ui";
+import { inquiryHours } from "./inquiry-hours";
 import { DetectiveHero } from "@/components/marketing/detective-hero";
 import { StatBand } from "@/components/marketing/stat-band";
 import { Faq } from "@/components/marketing/faq";
@@ -248,7 +249,7 @@ export async function MarketingHomeZH() {
 
         <div className="relative mx-auto max-w-3xl px-4 py-20 text-center">
           <Stamp className="mb-6">Confidential</Stamp>
-          <SectionHeading eyebrow="PRIVATE CONSULTATION" title="免费咨询，24 小时内回复" sub="描述您的情况，我们如实告诉您能做什么、需要多久、大约费用。" />
+          <SectionHeading eyebrow="PRIVATE CONSULTATION" title="免费初步咨询" sub={inquiryHours.zh.detail} />
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <WeChatCta placement="contact" />
           </div>

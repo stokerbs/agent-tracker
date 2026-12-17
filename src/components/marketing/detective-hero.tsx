@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
-import { Fingerprint, Crosshair } from "lucide-react";
+import { inquiryHours } from "./inquiry-hours";
+import { Fingerprint, Crosshair, Moon } from "lucide-react";
 import { TrackedLink } from "@/components/marketing/tracked-link";
 
 type Cta = {
@@ -143,6 +144,14 @@ function EditorialHomeHero(p: DetectiveHeroProps) {
           </TrackedLink>)}
           {p.additionalActions}
         </div>
+        <a className="dp-home-inquiry" href={lang === "zh" ? "/zh/contact#intake" : "#contact"}>
+          <Moon aria-hidden size={18} />
+          <span>
+            <strong>{inquiryHours[lang].title}</strong>
+            {inquiryHours[lang].message}
+          </span>
+          <span aria-hidden>→</span>
+        </a>
         <a href="#services" className="dp-home-hero-services">{services}<span aria-hidden>→</span></a>
         <p className="dp-home-hero-motto">{p.tagline}</p>
       </div>

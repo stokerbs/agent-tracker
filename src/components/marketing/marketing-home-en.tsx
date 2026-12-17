@@ -8,6 +8,7 @@ import {
   PhoneCall, ArrowRight, PlayCircle, Crosshair, Fingerprint,
 } from "lucide-react";
 import { Eyebrow, FileTag, Stamp, CornerTicks } from "@/components/marketing/ui";
+import { inquiryHours } from "./inquiry-hours";
 import { DetectiveHero } from "@/components/marketing/detective-hero";
 import { ArticleCover } from "@/components/marketing/article-cover";
 import { Faq } from "@/components/marketing/faq";
@@ -161,7 +162,7 @@ export function MarketingHomeEN() {
 
         <div className="relative mx-auto max-w-3xl px-4 py-20 text-center">
           <Stamp className="mb-6">Confidential</Stamp>
-          <SectionHeading eyebrow="PRIVATE CONSULTATION" title="Request a free initial consultation" sub="Leave your contact details or chat with us directly. Please omit other people's names, photos and documents." />
+          <SectionHeading eyebrow="PRIVATE CONSULTATION" title="Request a free initial consultation" sub={inquiryHours.en.detail} />
           <div className="mt-8">
             <LeadForm lang="en" />
           </div>

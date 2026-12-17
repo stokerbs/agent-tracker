@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BriefcaseBusiness, Mail, PhoneCall, Scale, UserRound } from "lucide-react";
 import { Breadcrumb } from "./breadcrumb";
+import { inquiryHours } from "./inquiry-hours";
 import { LeadForm } from "./lead-form";
 import { TrackedLink } from "./tracked-link";
 import { WeChatCta } from "./zh/wechat-cta";
@@ -105,6 +106,7 @@ export function ContactExperience({ lang }: { lang: ConsultationLang }) {
               <p className="dp-contact-eyebrow">Consultation</p>
               <h2 id="consultation-title">{t.formTitle}</h2>
               <p>{t.formIntro}</p>
+              <p>{inquiryHours[lang].detail}</p>
             </div>
             <LeadForm lang={lang} chineseIntake={lang === "zh"} appearance="contact" />
             <p className="dp-contact-intake-note">{t.note}</p>
