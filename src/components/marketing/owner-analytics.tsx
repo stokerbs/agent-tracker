@@ -113,6 +113,37 @@ function startMeasurement(choice: Exclude<Choice, "no">) {
     initialized = true;
     frame.removeEventListener("load", initializeFrame);
     target.dataLayer = queue;
+    // Inspect transport only in Google Tag Assistant sessions after opt-in.
+    // Keep categorical states in the local DOM; do not store or forward URLs, IDs, or payloads.
+    if (new URLSearchParams(location.search).has("gtm_debug")) {
+      frame.dataset.dpGa4Transport = "not-observed";
+      const isCollector = (value: string) => {
+        try {
+          const url = new URL(value);
+          return url.protocol === "https:" &&
+            /(^|\.)(google-analytics\.com|analytics\.google\.com)$/.test(url.hostname) &&
+            /\/collect$/.test(url.pathname);
+        } catch { return false; }
+      };
+      doc.addEventListener("securitypolicyviolation", (event) => {
+        if (frame.isConnected && isCollector(event.blockedURI)) {
+          frame.dataset.dpGa4Transport = "blocked-by-csp";
+        }
+      });
+      try {
+        const Observer = (target as Window & typeof globalThis).PerformanceObserver;
+        const observer = new Observer((list) => {
+          if (!frame.isConnected) { observer.disconnect(); return; }
+          for (const entry of list.getEntries()) {
+            if (!isCollector(entry.name)) continue;
+            const status = (entry as PerformanceResourceTiming).responseStatus;
+            frame.dataset.dpGa4Transport = status >= 200 && status < 300
+              ? "http-success" : status >= 400 ? "http-error" : "request-observed";
+          }
+        });
+        observer.observe({ type: "resource", buffered: true });
+      } catch { frame.dataset.dpGa4Transport = "timing-unavailable"; }
+    }
     const script = doc.createElement("script");
     script.async = true;
     script.referrerPolicy = "no-referrer";
