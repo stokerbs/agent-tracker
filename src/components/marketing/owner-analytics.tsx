@@ -127,7 +127,15 @@ function startMeasurement(choice: Exclude<Choice, "no">) {
       };
       doc.addEventListener("securitypolicyviolation", (event) => {
         if (frame.isConnected && isCollector(event.blockedURI)) {
-          frame.dataset.dpGa4Transport = "blocked-by-csp";
+          const directive = event.effectiveDirective;
+          const onlyKnown = /^(connect-src|img-src|frame-src|child-src|script-src|script-src-elem|worker-src|default-src|form-action)$/;
+          frame.dataset.dpGa4CspDirective = onlyKnown.test(directive) ? directive : "other";
+          // Origin only, never the request path, query, policy text, or payload.
+          frame.dataset.dpGa4CspHost = new URL(event.blockedURI).hostname;
+          frame.dataset.dpGa4CspSource = event.originalPolicy.includes("frame-ancestors 'self'") &&
+            event.originalPolicy.includes("form-action 'none'") ? "measurement-frame" : "other-policy";
+          frame.dataset.dpGa4CspMode = event.disposition === "report" ? "report-only" : "enforced";
+          if (event.disposition !== "report") frame.dataset.dpGa4Transport = "blocked-by-csp";
         }
       });
       try {
