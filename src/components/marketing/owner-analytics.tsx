@@ -98,17 +98,32 @@ function startMeasurement(choice: Exclude<Choice, "no">) {
     page_title: "Detective Pulse", page_referrer: "",
   });
 
-  frame.addEventListener("load", () => {
+  const frameUrl = new URL("/dp-insights.html", location.origin).href;
+  frame.dataset.dpGa4Status = "waiting-for-document";
+  let initialized = false;
+  function initializeFrame() {
+    if (!frame.isConnected || initialized) return;
     const target = frame.contentWindow as (Window & { dataLayer?: IArguments[] }) | null;
-    if (!frame.isConnected || !target || frame.contentDocument?.URL !== frame.src) return;
+    const doc = frame.contentDocument;
+    // An initial about:blank load must not consume the real document's listener.
+    if (!target || !doc || doc.URL !== frameUrl || !doc.head) {
+      frame.dataset.dpGa4Status = "document-not-ready";
+      return;
+    }
+    initialized = true;
+    frame.removeEventListener("load", initializeFrame);
     target.dataLayer = queue;
-    const script = target.document.createElement("script");
+    const script = doc.createElement("script");
     script.async = true;
     script.referrerPolicy = "no-referrer";
     script.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
-    target.document.head.appendChild(script);
-  }, { once: true });
-  frame.src = "/dp-insights.html";
+    frame.dataset.dpGa4Status = "loading-tag";
+    script.onload = () => { if (frame.isConnected) frame.dataset.dpGa4Status = "tag-loaded"; };
+    script.onerror = () => { if (frame.isConnected) frame.dataset.dpGa4Status = "tag-failed"; };
+    doc.head.appendChild(script);
+  }
+  frame.addEventListener("load", initializeFrame);
+  frame.src = frameUrl;
   document.body.appendChild(frame);
 
   let last = "";
