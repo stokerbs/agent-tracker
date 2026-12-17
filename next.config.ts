@@ -67,8 +67,10 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: [
             "default-src 'none'", "frame-ancestors 'self'", "base-uri 'none'", "form-action 'none'",
             "style-src 'unsafe-inline'", "script-src https://www.googletagmanager.com",
-            "connect-src https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
-            "img-src https://*.google-analytics.com",
+            // CSP wildcards do not match an apex. GA4 may also use an image collector fallback.
+            // Keep these origins confined to the blank analytics document.
+            "connect-src https://google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.googletagmanager.com",
+            "img-src https://google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com",
           ].join("; ") },
         ],
       },
