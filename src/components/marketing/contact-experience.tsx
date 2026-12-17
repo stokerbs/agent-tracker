@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BriefcaseBusiness, Mail, PhoneCall, Scale, UserRound } from "lucide-react";
 import { Breadcrumb } from "./breadcrumb";
+import { OverseasContactNote } from "./overseas-contact-note";
 import { inquiryHours } from "./inquiry-hours";
 import { LeadForm } from "./lead-form";
 import { TrackedLink } from "./tracked-link";
@@ -27,10 +28,10 @@ const COPY = {
   },
   en: {
     home: "Home", contact: "Contact", eyebrow: "Initial consultation · Detective Pulse",
-    lead: "A private consultation.", accent: "A clear next step.",
-    intro: "Briefly describe your objective. We will explain the available scope and next steps. Your first consultation needs no identity documents, photographs or evidence.",
+    lead: "Consult our Thailand team", accent: "in English from abroad",
+    intro: "Tell us what you need to clarify and where in Thailand the work would take place. We’ll discuss lawful options, timing and fees before you decide. Your first consultation needs no identity documents, photographs or evidence.",
     consult: "Request a consultation", chat: "Chat on WhatsApp", call: "Call", email: "Email",
-    steps: ["Explain your objective", "Confirm the scope", "Choose how to talk"],
+    steps: ["Outline your objective", "Choose how we reply", "Discuss scope and fees"],
     formTitle: "Start a conversation", formIntro: "One contact method is enough",
     note: "After confirming scope and authorization, our team will explain the appropriate process for any further information.",
     people: "Individual clients", peopleBody: "Relationship concerns, background checks and locating people.",
@@ -81,7 +82,7 @@ export function ContactExperience({ lang }: { lang: ConsultationLang }) {
             <Image src="/marketing/logo.png" alt="Detective Pulse" width={402} height={111} priority className="dp-contact-logo" />
             <p className="dp-contact-eyebrow">{t.eyebrow}</p>
             <h1 id="contact-title" className="dp-contact-title">
-              <span>{t.lead}</span><span>{t.accent}</span>
+              <span>{t.lead}</span>{lang === "en" && " "}<span>{t.accent}</span>
             </h1>
             <p className="dp-contact-description">{t.intro}</p>
             <div className="dp-contact-actions">
@@ -108,6 +109,7 @@ export function ContactExperience({ lang }: { lang: ConsultationLang }) {
               <p>{t.formIntro}</p>
               <p>{inquiryHours[lang].detail}</p>
             </div>
+            {lang === "en" && <OverseasContactNote />}
             <LeadForm lang={lang} chineseIntake={lang === "zh"} appearance="contact" />
             <p className="dp-contact-intake-note">{t.note}</p>
           </section>

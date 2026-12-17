@@ -8,6 +8,7 @@ import {
   PhoneCall, ArrowRight, PlayCircle, Crosshair, Fingerprint,
 } from "lucide-react";
 import { Eyebrow, FileTag, Stamp, CornerTicks } from "@/components/marketing/ui";
+import { OverseasContactNote } from "./overseas-contact-note";
 import { inquiryHours } from "./inquiry-hours";
 import { DetectiveHero } from "@/components/marketing/detective-hero";
 import { ArticleCover } from "@/components/marketing/article-cover";
@@ -32,6 +33,24 @@ export const SERVICES: { slug: string; label: string; blurb: string; Icon: typeo
   { slug: "mystery-shopper", label: "Mystery Shopper", blurb: "Audit your own service quality, sales process and staff performance as a customer sees them.", Icon: ClipboardCheck },
   { slug: "hire-a-private-detective", label: "Hire a Detective", blurb: "Services, process and pricing — how to hire a pro you can trust.", Icon: Search },
 ];
+
+const ENGLISH_HOME_FAQ = [
+  {
+    q: "Do I need to travel to Thailand?",
+    a: "You can start the consultation from abroad by WhatsApp or email. Before you hire us, we’ll explain whether your request requires any in-person steps.",
+  },
+  {
+    q: "Can I ask about a personal matter in Thailand?",
+    a: "Yes. Describe what you need to clarify in general terms. We’ll discuss whether lawful fieldwork is appropriate and explain any limits before you decide.",
+  },
+  ...FAQ_EN,
+];
+
+const INTERNATIONAL_STEPS = [
+  ["Tell us what you need", "Share your objective and the city or province in Thailand, if known. Please leave out other people’s names and private records."],
+  ["Discuss scope and fees", "We’ll explain what we can lawfully check, what authorization we need and how we estimate the timing and cost."],
+  ["Plan updates", "Agree on a contact method and a suitable time for updates across time zones."],
+] as const;
 
 const PROCESS = ["Discuss your case", "Agree on the price", "Pay the first instalment (50%)", "We begin the investigation", "Final payment before results are handed over"];
 
@@ -62,7 +81,7 @@ export function MarketingHomeEN() {
 
   return (
     <div className="dp-editorial dp-editorial-home" data-editorial-home="en">
-      <MarketingJsonLd faq={FAQ_EN} lang="en" />
+      <MarketingJsonLd faq={ENGLISH_HOME_FAQ} lang="en" />
       {/* Hero */}
       <DetectiveHero
         editorial
@@ -71,14 +90,13 @@ export function MarketingHomeEN() {
         statusLabel="File Open"
         recLabel="REC"
         eyebrow="Case File · Investigation Opened"
-        titleLead="Professional"
-        titleAccent="Private Investigators"
+        titleLead="Private"
+        titleAccent="Investigators"
         titleRest="in Thailand"
-        subtitle="Private investigation for personal matters and business decisions across Thailand. Speak with our team about the information you need."
+        subtitle="Based overseas? Speak with our team in English about a personal or business matter in Thailand. Start with a confidential consultation from home."
         ctas={[
-          // International visitors rarely have LINE: WhatsApp leads, the form is second, LINE stays available.
-          { href: CONTACT.whatsappUrl, label: "Chat on WhatsApp", icon: <WhatsAppIcon className="h-5 w-5" />, className: "bg-[#178741] font-semibold text-white", external: true },
-          { href: "#contact", label: "Request a consultation", icon: <ArrowRight className="h-4 w-4 order-last" />, className: "bg-primary font-semibold text-primary-foreground" },
+          { href: "#contact", label: "Request a consultation", className: "bg-primary font-semibold text-primary-foreground" },
+          { href: CONTACT.whatsappUrl, label: "WhatsApp", icon: <WhatsAppIcon className="h-5 w-5" />, className: "bg-[#178741] font-semibold text-white", external: true },
           { href: CONTACT.lineUrl, label: "LINE", icon: <LineIcon className="h-5 w-5" />, className: "border border-border font-medium hover:bg-muted", external: true },
         ]}
         tagline="// Relentless · discreet · nationwide"
@@ -86,6 +104,31 @@ export function MarketingHomeEN() {
       />
 
       <CustomerJourneys lang="en" />
+
+      <section aria-labelledby="overseas-title" className="border-b border-[#d7b574]/25 bg-[#10161c]">
+        <div className="dp-editorial-wrap grid py-10 md:grid-cols-[2fr_3fr] md:gap-12 md:py-14">
+          <div className="dp-home-section-heading">
+            <p className="dp-editorial-eyebrow dp-home-section-eyebrow">INTERNATIONAL CLIENTS</p>
+            <h2 id="overseas-title" className="dp-editorial-title">Working with us from abroad</h2>
+          </div>
+          <div>
+            <ol className="divide-y divide-[#d7b574]/20">
+              {INTERNATIONAL_STEPS.map(([title, body], index) => (
+                <li key={title} className="flex gap-4 py-5 first:pt-0">
+                  <span aria-hidden className="pt-1 font-mono text-sm text-[#d7b574]">0{index + 1}</span>
+                  <div>
+                    <h3 className="text-lg font-semibold">{title}</h3>
+                    <p className="mt-1 text-[15px] leading-relaxed text-[#d9d9d7]">{body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <Link href="/en/contact" className="inline-flex min-h-11 items-center gap-3 font-medium text-[#dfbf82] underline underline-offset-4">
+              Contact our Thailand team <ArrowRight aria-hidden className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {/* Services — every existing offering remains available. */}
       <section id="services" className="dp-home-services">
@@ -154,7 +197,7 @@ export function MarketingHomeEN() {
 
       {/* FAQ */}
       <div className="border-t border-border/60">
-        <Faq items={FAQ_EN} eyebrow="QUESTIONS & ANSWERS" title="Frequently Asked Questions" />
+        <Faq items={ENGLISH_HOME_FAQ} eyebrow="QUESTIONS & ANSWERS" title="Frequently Asked Questions" />
       </div>
 
       {/* Contact */}
@@ -164,6 +207,7 @@ export function MarketingHomeEN() {
           <Stamp className="mb-6">Confidential</Stamp>
           <SectionHeading eyebrow="PRIVATE CONSULTATION" title="Request a free initial consultation" sub={inquiryHours.en.detail} />
           <div className="mt-8">
+            <OverseasContactNote />
             <LeadForm lang="en" />
           </div>
           <div className="mt-8 flex items-center justify-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
