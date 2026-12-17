@@ -98,7 +98,8 @@ function startMeasurement(choice: Exclude<Choice, "no">) {
     page_title: "Detective Pulse", page_referrer: "",
   });
 
-  const frameUrl = new URL("/dp-insights.html", location.origin).href;
+  // Version the empty document too: a React bundle upgrade does not guarantee a fresh frame policy.
+  const frameUrl = new URL("/dp-insights.html?v=collector-20261218", location.origin).href;
   frame.dataset.dpGa4Status = "waiting-for-document";
   let initialized = false;
   function initializeFrame() {
@@ -135,6 +136,8 @@ function startMeasurement(choice: Exclude<Choice, "no">) {
           frame.dataset.dpGa4CspSource = event.originalPolicy.includes("frame-ancestors 'self'") &&
             event.originalPolicy.includes("form-action 'none'") ? "measurement-frame" : "other-policy";
           frame.dataset.dpGa4CspMode = event.disposition === "report" ? "report-only" : "enforced";
+          const policyConnect = event.originalPolicy.split(";").find((part) => part.trimStart().startsWith("connect-src "));
+          frame.dataset.dpGa4CspCollectorRule = policyConnect?.trim().split(/\s+/).includes("https://analytics.google.com") ? "has-analytics-apex" : "missing-analytics-apex";
           if (event.disposition !== "report") frame.dataset.dpGa4Transport = "blocked-by-csp";
         }
       });
