@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Send, CheckCircle2, Loader2, LockKeyhole } from "lucide-react";
 import { prepareDirectLead } from "@/lib/marketing/direct-ads";
+import { prepareAnalyticsLead } from "@/lib/marketing/measurement-consent";
 import { track } from "@/lib/marketing/analytics";
 import { getAttribution } from "@/lib/marketing/attribution";
 import { PRIVACY_PATH } from "@/lib/marketing/privacy-notice";
@@ -90,6 +91,7 @@ export function LeadForm({ lang = "th", defaultCaseType, chineseIntake = false, 
       setState("error"); setError(t.invalidContact); form.elements.namedItem("contact") instanceof HTMLElement && (form.elements.namedItem("contact") as HTMLElement).focus(); return;
     }
     const recordDirect = prepareDirectLead();
+    const {canRecordLegacy, recordAnalytics} = prepareAnalyticsLead();
     submitting.current = true;
     setState("sending"); setError("");
     try {
@@ -126,12 +128,14 @@ export function LeadForm({ lang = "th", defaultCaseType, chineseIntake = false, 
           measured.current = true;
           // Only fixed service keys; never contact details, objective or arbitrary URLs.
           try {
-            if (chineseIntake) track({ event: "zh_intake_submitted", service: category, country: "", budget_range: "", urgency: "", page: "/zh/contact" });
-            else track({ event: "lead_submitted", case_type: category, locale: lang });
+            if (canRecordLegacy()) {
+              if (chineseIntake) track({ event: "zh_intake_submitted", service: category, country: "", budget_range: "", urgency: "", page: "/zh/contact" });
+              else track({ event: "lead_submitted", case_type: category, locale: lang });
+            }
           } catch { /* Legacy tracking must not interrupt independent destinations. */ }
           try { recordDirect(); } catch { /* Keep successful submissions successful. */ }
           try {
-            document.dispatchEvent(new Event("dp-owner-lead-confirmed"));
+            recordAnalytics();
           } catch { /* Measurement must never change a successful consultation. */ }
         }
         return;

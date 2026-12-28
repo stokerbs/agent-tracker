@@ -36,15 +36,35 @@ export const CSP_BASE: Record<string, string[]> = {
 // also require a CSP code change.
 export const CSP_MARKETING_EXTRA: Record<string, string[]> = {
   "script-src": ["https://www.google.com", "https://www.googletagmanager.com", "https://www.google-analytics.com", "https://googleads.g.doubleclick.net", "https://www.googleadservices.com", "https://connect.facebook.net"],
-  "connect-src": ["https://www.googleadservices.com", "https://ad.doubleclick.net", "https://pagead2.googlesyndication.com", "https://www.google.co.th", "https://www.googletagmanager.com", "https://www.google-analytics.com", "https://*.google-analytics.com", "https://*.analytics.google.com", "https://googleads.g.doubleclick.net", "https://google.com", "https://www.google.com", "https://connect.facebook.net", "https://www.facebook.com"],
-  "img-src": ["https://www.googletagmanager.com", "https://www.googleadservices.com", "https://www.google.com", "https://www.google.co.th", "https://pagead2.googlesyndication.com", "https://www.google-analytics.com", "https://googleads.g.doubleclick.net", "https://www.facebook.com"],
+  "connect-src": ["https://www.google.com.au", "https://www.google.co.uk", "https://www.google.com.sg", "https://www.googleadservices.com", "https://ad.doubleclick.net", "https://pagead2.googlesyndication.com", "https://www.google.co.th", "https://www.googletagmanager.com", "https://www.google-analytics.com", "https://*.google-analytics.com", "https://*.analytics.google.com", "https://googleads.g.doubleclick.net", "https://google.com", "https://www.google.com", "https://connect.facebook.net", "https://www.facebook.com"],
+  "img-src": ["https://www.google.com.au", "https://www.google.co.uk", "https://www.google.com.sg", "https://www.googletagmanager.com", "https://www.googleadservices.com", "https://www.google.com", "https://www.google.co.th", "https://pagead2.googlesyndication.com", "https://www.google-analytics.com", "https://googleads.g.doubleclick.net", "https://www.facebook.com"],
   // Overrides (not extends) the base 'none' — needed for GTM's <noscript> iframe fallback.
   "frame-src": [
     "https://www.googletagmanager.com",
     "https://detectivepulse.com/dp-insights.html",
     "https://www.detectivepulse.com/dp-insights.html",
+    "https://detectivepulse.com/dp-insights-ads.html",
+    "https://www.detectivepulse.com/dp-insights-ads.html",
   ],
 };
+
+export function measurementFrameCsp(ads: boolean) {
+  const transport = [
+    "https://www.googletagmanager.com", "https://google-analytics.com", "https://*.google-analytics.com",
+    "https://analytics.google.com", "https://*.analytics.google.com",
+  ];
+  if (ads) transport.push(
+    "https://www.google.com", "https://www.google.co.th", "https://www.google.co.uk",
+    "https://www.google.com.au", "https://www.google.com.sg", "https://googleads.g.doubleclick.net",
+    "https://pagead2.googlesyndication.com",
+  );
+  return [
+    "default-src 'none'", "frame-ancestors 'self'", "base-uri 'none'", "form-action 'none'",
+    "style-src 'unsafe-inline'", "script-src https://www.googletagmanager.com",
+    "connect-src " + transport.join(" "), "img-src " + transport.join(" "),
+    ...(ads ? ["frame-src https://www.googletagmanager.com"] : []),
+  ].join("; ");
+}
 
 export function buildCsp(extra?: Record<string, string[]>): string {
   const directives = { ...CSP_BASE };

@@ -9,7 +9,7 @@ async function browser(choice = "ads", host = "detectivepulse.com", protocol = "
   let saved = choice + ":" + (Date.now() + 60000);
   const fake = {
     location: {host, protocol, search: "?gclid=ExampleClickId123456789&message=private"},
-    top: null as unknown, dpAdsLayer: [] as IArguments[],
+    top: null as unknown, dataLayer: [] as IArguments[],
     localStorage: {getItem: () => saved},
   };
   fake.top = fake;
@@ -17,13 +17,13 @@ async function browser(choice = "ads", host = "detectivepulse.com", protocol = "
   vi.stubGlobal("document", { createElement: () => ({remove() { /* fixture */ }}), head: { appendChild: (s: typeof scripts[number]) => scripts.push(s) } });
   const api = await import("./direct-ads");
   return { ...api, fake, scripts, set: (next: string) => { saved = next; },
-    events: () => fake.dpAdsLayer.filter(a => a[0] === "event").map(a => Array.from(a)) };
+    events: () => fake.dataLayer.filter(a => a[0] === "event").map(a => Array.from(a)) };
 }
 
 it.each(["yes", "no", "stats", "", "other"])("does not start Ads for %s", async choice => {
   const b = await browser(choice);
   b.syncDirectAds(); b.prepareDirectLead()();
-  expect(b.scripts).toHaveLength(0); expect(b.fake.dpAdsLayer).toHaveLength(0);
+  expect(b.scripts).toHaveLength(0); expect(b.fake.dataLayer).toHaveLength(0);
 });
 
 it.each([["detectivepulse.app","https:"],["detectivepulse.com.evil.test","https:"],["detectivepulse.com","http:"]])("blocks %s %s", async (host, protocol) => {
@@ -31,15 +31,15 @@ it.each([["detectivepulse.app","https:"],["detectivepulse.com.evil.test","https:
   b.syncDirectAds(); b.prepareDirectLead()(); expect(b.scripts).toHaveLength(0);
 });
 
-it("isolates the Ads tag and only signals an acknowledged request once", async () => {
+it("scopes the shared tag and only signals an acknowledged request once", async () => {
   const b = await browser("ads","www.detectivepulse.com");
   b.syncDirectAds(); b.syncDirectAds();
   expect(b.scripts).toHaveLength(1);
-  expect(b.scripts[0]).toMatchObject({referrerPolicy:"no-referrer",src:expect.stringMatching(/gtag\/js\?id=AW-\d+&l=dpAdsLayer$/)});
-  expect(b.fake.dpAdsLayer[0][2]).toMatchObject({ad_personalization:"denied",ad_storage:"denied"});
+  expect(b.scripts[0]).toMatchObject({referrerPolicy:"no-referrer",src:expect.stringMatching(/gtag\/js\?id=AW-\d+$/)});
+  expect(b.fake.dataLayer[0][2]).toMatchObject({ad_personalization:"denied",ad_storage:"denied"});
   b.scripts[0].onload();
-  expect(b.fake.dpAdsLayer[3][2]).toMatchObject({ad_personalization:"denied",ad_storage:"granted"});
-  expect(b.fake.dpAdsLayer[4][2]).toMatchObject({allow_enhanced_conversions:false,send_page_view:false,page_location:"https://detectivepulse.com/?gclid=ExampleClickId123456789"});
+  expect(b.fake.dataLayer[2][2]).toMatchObject({ad_personalization:"denied",ad_storage:"granted"});
+  expect(b.fake.dataLayer[4][2]).toMatchObject({groups:"dpOwnerAds",allow_enhanced_conversions:false,send_page_view:false,page_location:"https://detectivepulse.com/?gclid=ExampleClickId123456789"});
   for (const [ok, ref, trap] of [[false,"ref",""],[true,"",""],[true,"ref","spam"]] as const) {
     if (acknowledgedLead(ok, {ok,leadRef:ref},trap)) b.prepareDirectLead()();
   }
@@ -50,7 +50,7 @@ it("isolates the Ads tag and only signals an acknowledged request once", async (
     send_to: expect.stringMatching(/^AW-\d+\/[a-zA-Z0-9_-]+$/),page_location:"https://detectivepulse.com/",
     page_referrer:"",allow_ad_personalization_signals:false,allow_enhanced_conversions:false,
   })]]);
-  expect(JSON.stringify(b.fake.dpAdsLayer)).not.toContain("private");
+  expect(JSON.stringify(b.fake.dataLayer)).not.toContain("private");
   expect(JSON.stringify(b.events())).not.toMatch(/leadRef|user_data|email|phone|gclid|value|transaction_id/);
 });
 
@@ -60,7 +60,7 @@ it("fails closed on blocked storage, expiry or changed permission, without repla
   b.set("ads:" + (Date.now()+90000)); b.syncDirectAds(); b.scripts[0].onload(); before();
   const pending = b.prepareDirectLead();
   b.set("no:" + (Date.now()+90000)); b.syncDirectAds(); pending();
-  expect(b.fake.dpAdsLayer.at(-1)?.[2]).toMatchObject({ad_storage:"denied",ad_user_data:"denied"});
+  expect(b.fake.dataLayer.at(-1)?.[2]).toMatchObject({ad_storage:"denied",ad_user_data:"denied"});
   b.set("ads:" + (Date.now()+120000)); b.syncDirectAds(); pending();
   const expiry = b.prepareDirectLead(); b.set("ads:1"); expiry();
   b.fake.localStorage.getItem = () => { throw Error("storage"); };
@@ -78,7 +78,7 @@ it.each(["withdraw","expire","error","ok"])("rechecks before delayed script comp
   if (state === "error") b.scripts[0].onerror();
   b.scripts[0].onload();
   expect(b.events()).toHaveLength(state === "ok" ? 1 : 0);
-  if (state !== "ok") expect(JSON.stringify(b.fake.dpAdsLayer)).not.toContain("ExampleClickId");
+  if (state !== "ok") expect(JSON.stringify(b.fake.dataLayer)).not.toContain("ExampleClickId");
 });
 
 it("allows one validated Ads click identifier, discards all other query fields", async () => {
@@ -117,7 +117,7 @@ it.each(["before", "pending", "blocked", "withdraw", "replace", "expired"])("bou
   expect(b.events()).toHaveLength(0);
   expect(b.scripts).toHaveLength(2);
   expect(b.scripts[1].src).toBe(first.src);
-  expect(b.fake.dpAdsLayer.filter(a => a[0] === "js")).toHaveLength(1);
+  expect(b.fake.dataLayer.filter(a => a[0] === "js")).toHaveLength(1);
   if (scenario === "withdraw" || scenario === "replace") {
     b.set("no:" + (Date.now()+30000)); b.syncDirectAds();
     expect(b.directAdsState()).toBe("off");
@@ -153,9 +153,24 @@ it("preserves the original sanitized landing across routes for a single retry", 
   b.fake.location.search = "?message=private&gclid=DifferentClick1234567890";
   b.prepareDirectLead()();
   b.scripts[1].onload();
-  const configs = b.fake.dpAdsLayer.filter(a => a[0] === "config");
+  const configs = b.fake.dataLayer.filter(a => a[0] === "config");
   expect(configs).toHaveLength(1);
   expect(configs[0][2]).toMatchObject({page_location:"https://detectivepulse.com/?gclid=ExampleClickId123456789"});
   expect(b.events()).toHaveLength(1);
-  expect(JSON.stringify(b.fake.dpAdsLayer)).not.toMatch(/private|DifferentClick/);
+  expect(JSON.stringify(b.fake.dataLayer)).not.toMatch(/private|DifferentClick/);
+});
+
+it("uses one data layer with GTM and preserves its existing entries and consent",async()=>{
+  const b = await browser();
+  const q = b.fake.dataLayer;
+  const sentinel = {} as IArguments;
+  q.push(sentinel);
+  const {syncGoogleConsent} = await import("./measurement-consent");
+  syncGoogleConsent(); b.syncDirectAds(); b.scripts[0].onload(); syncGoogleConsent();
+  expect(b.fake.dataLayer).toBe(q);
+  expect(q[0]).toBe(sentinel);
+  expect(q.filter(a=>a[0]==="consent").map(a=>a[1])).toEqual(["default","update"]);
+  expect(q.filter(a=>a[0]==="set").some(a=>"page_location" in a[1])).toBe(false);
+  b.set("stats:"+(Date.now()+10000)); b.syncDirectAds();
+  expect(q.at(-1)?.[2]).toMatchObject({analytics_storage:"granted",ad_storage:"denied"});
 });

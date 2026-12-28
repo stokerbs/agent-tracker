@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs";
 import createNextIntlPlugin from "next-intl/plugin";
-import { MARKETING_HOST, CSP_MARKETING_EXTRA, buildCsp } from "./src/lib/csp";
+import { MARKETING_HOST, CSP_MARKETING_EXTRA, buildCsp, measurementFrameCsp } from "./src/lib/csp";
 import { consolidationRedirects } from "./src/lib/marketing/redirects";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
@@ -57,23 +57,16 @@ const nextConfig: NextConfig = {
         has: [{ type: "host", value: MARKETING_HOST }],
         headers: [{ key: "Content-Security-Policy", value: buildCsp(CSP_MARKETING_EXTRA) }],
       },
-      // Only the empty measurement document can be framed by its own origin.
-      {
-        source: "/dp-insights.html",
-        has: [{ type: "host", value: MARKETING_HOST }],
+      // Distinct empty documents prevent an ad-enabled policy being reused for stats-only visits.
+      ...[false, true].map(ads => ({
+        source: ads ? "/dp-insights-ads.html" : "/dp-insights.html",
+        has: [{ type: "host" as const, value: MARKETING_HOST }],
         headers: [
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Referrer-Policy", value: "no-referrer" },
-          { key: "Content-Security-Policy", value: [
-            "default-src 'none'", "frame-ancestors 'self'", "base-uri 'none'", "form-action 'none'",
-            "style-src 'unsafe-inline'", "script-src https://www.googletagmanager.com",
-            // CSP wildcards do not match an apex. GA4 may also use an image collector fallback.
-            // Keep these origins confined to the blank analytics document.
-            "connect-src https://google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.googletagmanager.com",
-            "img-src https://google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com",
-          ].join("; ") },
+          { key: "Content-Security-Policy", value: measurementFrameCsp(ads) },
         ],
-      },
+      })),
       // Index ONLY the marketing host (detectivepulse.com). Every other host —
       // the private app on .app, vercel previews, localhost — gets noindex so
       // the "unlisted" tool stays out of search. (Reliable config-level header;
@@ -159,4 +152,3 @@ export default withSentryConfig(withNextIntl(nextConfig), {
   widenClientFileUpload: true,
   tunnelRoute: "/monitoring",
 });
-

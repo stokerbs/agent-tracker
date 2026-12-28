@@ -18,6 +18,11 @@ describe("channelForHref", () => {
   });
 
   it("returns undefined for non-contact links", () => {
+    for (const href of ["https://exampleonline.me/x", "/?to=wa.me/x", "https://example.org/line.me/x", "https://wa.me@example.org/", "tel:"]) {
+      expect(channelForHref(href)).toBeUndefined();
+    }
+    expect(channelForHref("line://ti/p/@example")).toBe("line");
+    expect(channelForHref("whatsapp://send")).toBe("whatsapp");
     expect(channelForHref("#contact")).toBeUndefined();
     expect(channelForHref("/en/contact")).toBeUndefined();
     expect(channelForHref("https://detectivepulse.com/articles")).toBeUndefined();

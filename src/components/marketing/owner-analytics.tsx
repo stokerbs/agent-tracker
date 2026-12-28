@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { isMarketingHost } from "@/lib/marketing/host";
 import { marketingLanguageForPath } from "@/lib/marketing/document-language";
 import { channelForHref } from "@/lib/marketing/contact-channel";
-import { MEASUREMENT_CONSENT_EVENT, setMeasurementPreferenceFailure } from "@/lib/marketing/measurement-consent";
+import { MEASUREMENT_CONSENT_EVENT, readMeasurementChoice, setMeasurementPreferenceFailure, syncGoogleConsent } from "@/lib/marketing/measurement-consent";
 import { directAdsState, subscribeDirectAds, syncDirectAds } from "@/lib/marketing/direct-ads";
 import { captureAttribution } from "@/lib/marketing/attribution";
 
@@ -43,12 +43,7 @@ type Choice = "yes" | "no" | "stats" | "ads";
 let localOnly: Choice | null = null;
 
 function readChoice(): Choice | null {
-  if (localOnly) return localOnly;
-  try {
-    const [value, until] = (localStorage.getItem(key) ?? "").split(":");
-    if ((value === "yes" || value === "no" || value === "stats" || value === "ads") && Number(until) > Date.now()) return value;
-  } catch { /* Blocked storage means no prior permission. */ }
-  return null;
+  return localOnly ?? readMeasurementChoice();
 }
 
 // The legacy container has its own click listeners and lead events. Use a
@@ -99,11 +94,11 @@ function startMeasurement(choice: Exclude<Choice, "no">) {
   });
 
   // Version the empty document too: a React bundle upgrade does not guarantee a fresh frame policy.
-  const frameUrl = new URL("/dp-insights.html?v=collector-20261218", location.origin).href;
+  const frameUrl = new URL(ads ? "/dp-insights-ads.html?v=20261228" : "/dp-insights.html?v=20261228", location.origin).href;
   frame.dataset.dpGa4Status = "waiting-for-document";
   let initialized = false;
   function initializeFrame() {
-    if (!frame.isConnected || initialized) return;
+    if (!frame.isConnected || initialized || readChoice() !== choice) return;
     const target = frame.contentWindow as (Window & { dataLayer?: IArguments[] }) | null;
     const doc = frame.contentDocument;
     // An initial about:blank load must not consume the real document's listener.
@@ -186,6 +181,8 @@ function startMeasurement(choice: Exclude<Choice, "no">) {
     if (readChoice() !== choice || !event.isTrusted || !(event.target instanceof Element)) return;
     const anchor = event.target.closest("a[href]");
     const channel = channelForHref(anchor?.getAttribute("href"));
+    // GA4 derives the three named contact events from this one event.
+    // Do not fire another event from TrackedLink or delay opening an app.
     if (channel) tag("event", "contact_click", { ...page(), channel });
   }
   function confirmed() {
@@ -215,6 +212,7 @@ export function OwnerAnalytics() {
   const path = usePathname() || "/";
   const lang = marketingLanguageForPath(path);
   const t = copy[lang];
+  const [enabled, setEnabled] = useState(false);
   const [footer, setFooter] = useState<HTMLElement | null>(null);
   const [choice, setChoice] = useState<Choice | null>(null);
   const tagStatus = useSyncExternalStore(subscribeDirectAds, directAdsState, directAdsState);
@@ -222,10 +220,11 @@ export function OwnerAnalytics() {
   const measurement = useRef<ReturnType<typeof startMeasurement>>(undefined);
 
   useEffect(() => {
-    if (!isMarketingHost(location.host) || location.protocol !== "https:") return;
-    setFooter(document.getElementById("dp-analytics-settings"));
+    if (window.top !== window || !isMarketingHost(location.host) || location.protocol !== "https:") return;
+    setEnabled(true);
     const sync = (event?: Event) => {
       if (event instanceof StorageEvent && event.key !== key && event.key !== null) return;
+      syncGoogleConsent();
       syncDirectAds();
       setChoice(readChoice());
       captureAttribution();
@@ -243,17 +242,33 @@ export function OwnerAnalytics() {
     };
   }, []);
 
+  // The footer may arrive after hydration or be replaced on a language change.
+  // Only placement of the settings button depends on it.
   useEffect(() => {
-    if (!footer || !choice || choice === "no") return;
+    if (!enabled) return;
+    const locate = () => document.getElementById("dp-analytics-settings");
+    const current = locate();
+    setFooter(current);
+    if (current) return;
+    const observer = new MutationObserver(() => {
+      const node = locate();
+      if (node) { setFooter(node); observer.disconnect(); }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    const limit = window.setTimeout(() => observer.disconnect(), 15000);
+    return () => { observer.disconnect(); window.clearTimeout(limit); };
+  }, [enabled, path]);
+  useEffect(() => {
+    if (!enabled || !choice || choice === "no") return;
     const meter = startMeasurement(choice);
     measurement.current = meter;
     return () => { measurement.current = undefined; meter?.stop(); };
-  }, [footer, choice]);
+  }, [enabled, choice]);
   useEffect(() => {
     if (choice && choice !== "no") measurement.current?.view();
-  }, [choice, footer, path]);
+  }, [choice, enabled, path]);
 
-  if (!footer) return null;
+  if (!enabled) return null;
   function choose(value: Choice) {
     try {
       localStorage.setItem(key, value + ":" + (Date.now() + duration * 1000));
@@ -263,6 +278,7 @@ export function OwnerAnalytics() {
       try { localStorage.removeItem(key); } catch { /* Current document takes precedence. */ }
     }
     setMeasurementPreferenceFailure(localOnly === "no");
+    syncGoogleConsent();
     syncDirectAds();
     setChoice(localOnly ?? value);
     // Apply the same choice to the preserved agency container immediately, and
@@ -291,10 +307,11 @@ export function OwnerAnalytics() {
     </section>
   );
   if (!choice) return <div className="border-b border-border/50 print:hidden">{form}</div>;
-  return createPortal(edit ? form : (
+  const settings = edit ? form : (
     <div className="flex flex-wrap items-center justify-center gap-x-3 text-xs">
       <span role="status">{t.tagStatus[choice === "ads" ? tagStatus : "off"]}</span>
       <button type="button" className="min-h-11 underline" onClick={() => setEdit(true)}>{t.settings}</button>
     </div>
-  ), footer);
+  );
+  return footer?.isConnected ? createPortal(settings, footer) : settings;
 }

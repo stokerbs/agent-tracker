@@ -1,7 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { buildCsp, CSP_BASE, CSP_MARKETING_EXTRA, MARKETING_HOST } from "./csp";
+import { buildCsp, CSP_BASE, CSP_MARKETING_EXTRA, MARKETING_HOST, measurementFrameCsp } from "./csp";
 
 describe("buildCsp", () => {
+  it("limits measurement frames to the public site and separates ads from stats",()=>{
+    expect(buildCsp()).not.toContain("dp-insights");
+    expect(buildCsp(CSP_MARKETING_EXTRA)).toContain("https://detectivepulse.com/dp-insights-ads.html");
+    for (const ads of [true,false]) {
+      const policy = measurementFrameCsp(ads);
+      expect(policy).toContain("frame-ancestors 'self'");
+      expect(policy).toContain("form-action 'none'");
+      expect(policy).toContain("https://analytics.google.com");
+      expect(policy.includes("doubleclick.net")).toBe(ads);
+      expect(policy.includes("frame-src https://www.googletagmanager.com")).toBe(ads);
+      expect(policy).not.toContain("unsafe-eval");
+    }
+  });
   it("the default (app) policy matches the known-good base CSP exactly", () => {
     const csp = buildCsp();
     for (const [key, values] of Object.entries(CSP_BASE)) {

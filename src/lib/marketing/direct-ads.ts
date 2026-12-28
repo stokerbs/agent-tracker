@@ -1,11 +1,10 @@
 import { isMarketingHost } from "./host";
-import { googleConsentState, MEASUREMENT_CONSENT_KEY, readMeasurementChoice } from "./measurement-consent";
+import { marketingTag as tag, syncGoogleConsent, MEASUREMENT_CONSENT_KEY, readMeasurementChoice } from "./measurement-consent";
 
 // Public Google Ads tag destination. Never use an inquiry ID or contact data.
 const id = "AW-18632698154";
 const destination = id + "/kmL2CI77qM0dEKrS4bRF";
 const home = "https://detectivepulse.com/";
-type AdsWindow = Window & { dpAdsLayer?: IArguments[] };
 let active: string | null = null;
 let ready = false;
 let pending = 0;
@@ -47,11 +46,6 @@ export function adLanding(search: string) {
   return home + "?" + ids[0] + "=" + values[0];
 }
 
-function tag(...args: unknown[]) {
-  const w = window as AdsWindow;
-  if (args.length) (w.dpAdsLayer ??= []).push(arguments);
-}
-
 const privacy = {
   page_referrer: "", page_title: "Detective Pulse", page_location: home,
   allow_ad_personalization_signals: false, allow_google_signals: false,
@@ -64,8 +58,8 @@ function emit() {
 
 function configure() {
   if (!active || active !== permission()) { pending = 0; return; }
-  tag("consent", "update", googleConsentState("ads"));
-  tag("config", id, { ...privacy, page_location: landing });
+  syncGoogleConsent();
+  tag("config", id, { ...privacy, groups: "dpOwnerAds", page_location: landing });
   landing = home;
   const count = pending;
   pending = 0;
@@ -81,10 +75,9 @@ function loadTag(retry: boolean) {
     const el = document.createElement("script");
     el.async = true;
     el.referrerPolicy = "no-referrer";
-    el.src = "https://www.googletagmanager.com/gtag/js?id=" + id + "&l=dpAdsLayer";
+    el.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
     if (!retry) {
-      tag("consent", "default", googleConsentState(null));
-      tag("set", privacy);
+      syncGoogleConsent();
       tag("js", new Date());
     }
     el.onload = () => {
@@ -136,7 +129,7 @@ export function syncDirectAds() {
     pending = 0;
     landing = home;
     update("off");
-    if (ready) tag("consent", "update", googleConsentState(null));
+    syncGoogleConsent();
   }
   if (!current) return;
   active = current;
