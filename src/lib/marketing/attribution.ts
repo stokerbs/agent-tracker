@@ -2,9 +2,9 @@ import { PUBLIC_LANDING_PATHS } from "./public-paths";
 import { MEASUREMENT_CONSENT_KEY, readMeasurementChoice } from "./measurement-consent";
 
 /**
- * First-touch marketing attribution for the TH / EN marketing site.
+ * Campaign attribution for the TH / EN marketing site.
  *
- * Captured once per visitor (localStorage, 30-day TTL) on the first marketing
+ * First visit, refreshed on a new tagged acquisition (localStorage, 30-day TTL) on the first marketing
  * page view and attached to every lead write (`/api/marketing/lead`,
  * `/api/marketing/assistant`) so `marketing_leads` can answer "which page,
  * campaign and keyword produced this case" (docs/seo-growth-audit §12.8).
@@ -50,7 +50,24 @@ function clickId(query: URLSearchParams, name: string, adsConsent: boolean): str
   if (!adsConsent) return "";
   const values = query.getAll(name);
   if (values.length !== 1) return "";
-  return /^[A-Za-z0-9_-]{20,200}$/.test(values[0]) && !/^\d+$/.test(values[0]) ? values[0] : "";
+  if (name === "gclid" && (query.has("gbraid") || query.has("wbraid"))) return "";
+  return validClickId(values[0]);
+}
+
+export function validClickId(value?: string) {
+  return value && /^[A-Za-z0-9_-]{20,200}$/.test(value) && !/^\d+$/.test(value) ? value : "";
+}
+
+export function cleanCampaignValue(value: string | null | undefined, max: number) {
+  const v = (value ?? "").trim();
+  if (!v || /[@<>?#&=]|:\/\/|[\p{Cc}\p{Cf}]/u.test(v) || /^\+\d{7,}$/.test(v)) return "";
+  const clipped = v.slice(0, max);
+  return /[\uD800-\uDBFF]$/.test(clipped) ? clipped.slice(0, -1) : clipped;
+}
+
+function campaign(query: URLSearchParams, name: string, max: number) {
+  const values = query.getAll(name);
+  return values.length === 1 ? cleanCampaignValue(values[0], max) : "";
 }
 
 export const ATTRIBUTION_LIMITS = {
@@ -85,6 +102,9 @@ export function safeLandingPath(pathname: string): string {
 /** Pure: build the attribution record from the current URL + document referrer. */
 export function parseAttribution(url: URL, referrer: string, now: Date = new Date(), adsConsent = false): Attribution {
   const q = url.searchParams;
+  const gclid = clickId(q, "gclid", adsConsent);
+  const campaignId = q.getAll("gad_campaignid");
+  const googleCampaign = gclid && campaignId.length === 1 && /^\d{1,20}$/.test(campaignId[0]) ? campaignId[0] : "";
   // Internal navigation is not a referrer; only keep an external origin.
   let ref = "";
   try {
@@ -98,23 +118,26 @@ export function parseAttribution(url: URL, referrer: string, now: Date = new Dat
   return {
     landing_page: safeLandingPath(url.pathname),
     referrer: clip(ref, ATTRIBUTION_LIMITS.referrer),
-    utm_source: clip(q.get("utm_source"), ATTRIBUTION_LIMITS.utm_source),
-    utm_medium: clip(q.get("utm_medium"), ATTRIBUTION_LIMITS.utm_medium),
-    utm_campaign: clip(q.get("utm_campaign"), ATTRIBUTION_LIMITS.utm_campaign),
-    utm_term: clip(q.get("utm_term"), ATTRIBUTION_LIMITS.utm_term),
-    utm_content: clip(q.get("utm_content"), ATTRIBUTION_LIMITS.utm_content),
-    gclid: clickId(q, "gclid", adsConsent),
+    utm_source: campaign(q, "utm_source", ATTRIBUTION_LIMITS.utm_source),
+    utm_medium: campaign(q, "utm_medium", ATTRIBUTION_LIMITS.utm_medium),
+    utm_campaign: campaign(q, "utm_campaign", ATTRIBUTION_LIMITS.utm_campaign) || googleCampaign,
+    utm_term: campaign(q, "utm_term", ATTRIBUTION_LIMITS.utm_term),
+    utm_content: campaign(q, "utm_content", ATTRIBUTION_LIMITS.utm_content),
+    gclid,
     fbclid: clickId(q, "fbclid", adsConsent),
     first_seen: now.toISOString(),
   };
 }
 
-/** A paid click id or utm_source on a later page view is a stronger signal than
- *  a plain first-touch; `shouldReplace` lets a tagged visit overwrite an untagged one. */
+/** Never combine a prior campaign with a new Google click. Ignore plain internal navigation. */
 export function shouldReplace(existing: Attribution | null, incoming: Attribution): boolean {
   if (!existing) return true;
-  const tagged = (a: Attribution) => Boolean(a.utm_source || a.gclid || a.fbclid);
-  return !tagged(existing) && tagged(incoming);
+  if (incoming.gclid) return existing.gclid !== incoming.gclid;
+  if (incoming.fbclid) return existing.fbclid !== incoming.fbclid;
+  if (!incoming.utm_source && !incoming.utm_campaign && !incoming.utm_medium) return false;
+  return incoming.utm_source !== existing.utm_source || incoming.utm_medium !== existing.utm_medium ||
+    incoming.utm_campaign !== existing.utm_campaign || incoming.utm_content !== existing.utm_content ||
+    incoming.utm_term !== existing.utm_term;
 }
 
 function storedRecord(value: Attribution, consent: AttributionConsent): string {

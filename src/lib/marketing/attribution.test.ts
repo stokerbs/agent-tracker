@@ -57,8 +57,8 @@ describe("shouldReplace", () => {
     expect(shouldReplace(base, { ...base, gclid: "g1" })).toBe(true);
     expect(shouldReplace(base, { ...base, utm_source: "google" })).toBe(true);
   });
-  it("never overwrites a tagged first touch", () => {
-    expect(shouldReplace({ ...base, utm_source: "google" }, { ...base, gclid: "g2" })).toBe(false);
+  it("replaces a stale campaign with a new click but never with plain navigation", () => {
+    expect(shouldReplace({ ...base, utm_source: "google" }, { ...base, gclid: "g2" })).toBe(true);
     expect(shouldReplace({ ...base, gclid: "g1" }, base)).toBe(false);
   });
   it("keeps the first untagged touch over a later untagged one", () => {
@@ -172,5 +172,25 @@ describe("safe landing paths and identifiers", () => {
       expect(result.gclid).toBe("");
       expect(result.fbclid).toBe("");
     }
+  });
+});
+
+describe("paid acquisition across pages", () => {
+  it("keeps the latest paid visit intact through a plain contact page", () => {
+    browser("ads");
+    captureAttribution();
+    window.location.href = "https://detectivepulse.com/en?gclid=AnotherValidClickForTest123&utm_source=google&utm_medium=cpc&utm_campaign=dp_en&utm_content=c2&utm_term=t1";
+    captureAttribution();
+    window.location.href = "https://detectivepulse.com/en/contact";
+    expect(captureAttribution()).toMatchObject({gclid:"AnotherValidClickForTest123", utm_source:"google",
+      utm_medium:"cpc",utm_campaign:"dp_en",utm_content:"c2",utm_term:"t1"});
+  });
+
+  it("uses a numeric campaign ID only with a consented unambiguous Google click", () => {
+    const url = new URL("https://detectivepulse.com/?gclid=AnotherValidClickForTest123&gad_campaignid=12345678&utm_content=test%40example.org");
+    expect(parseAttribution(url, "", now, true)).toMatchObject({utm_campaign:"12345678",utm_content:""});
+    expect(parseAttribution(url, "", now, false).utm_campaign).toBe("");
+    url.searchParams.set("wbraid","UnexpectedSecondClick123");
+    expect(parseAttribution(url, "", now, true).gclid).toBe("");
   });
 });

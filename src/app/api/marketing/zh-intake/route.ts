@@ -8,7 +8,7 @@ import {
   ZH_INTAKE_MAX_BODY_BYTES,
 } from "@/lib/marketing/zh/intake-schema";
 import { generateLeadRef } from "@/lib/marketing/zh/lead-ref";
-import { channelFor } from "@/lib/marketing/crm";
+import { attributionColumns } from "@/lib/marketing/lead-attribution";
 import { insertLeadResilient } from "@/lib/marketing/lead-insert";
 
 /**
@@ -91,13 +91,11 @@ export async function POST(request: NextRequest) {
     estimated_duration: data.estimatedDuration || null,
     urgency: data.urgency || null,
     budget_range: data.budgetRange || null,
-    landing_page: data.landingPage || null,
-    referrer: data.referrer || null,
-    utm_source: data.utmSource || null,
-    utm_medium: data.utmMedium || null,
-    utm_campaign: data.utmCampaign || null,
-    utm_term: data.utmTerm || null,
-    channel: channelFor({ utm_source: data.utmSource, utm_medium: data.utmMedium, referrer: data.referrer, landing_page: data.landingPage }),
+    ...attributionColumns({
+      landing_page: data.landingPage, referrer: data.referrer, gclid: data.gclid,
+      utm_source: data.utmSource, utm_medium: data.utmMedium, utm_campaign: data.utmCampaign,
+      utm_term: data.utmTerm, utm_content: data.utmContent,
+    }),
     locale: "zh",
     source: "zh_intake",
     stage: "new",

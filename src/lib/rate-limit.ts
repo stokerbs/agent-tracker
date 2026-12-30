@@ -15,6 +15,7 @@ import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 
 export const RATE_LIMITS = {
+  phone_click: { limit: 20, windowMs: 3_600_000 },
   /** 10 sign-in attempts per minute per IP (legacy password flow). */
   login:      { limit: 10, windowMs:     60_000 },
   /** 5 registrations per minute per IP (legacy). */

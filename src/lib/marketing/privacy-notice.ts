@@ -34,7 +34,7 @@ export interface PrivacyNotice {
 }
 
 /** ISO date of the last substantive change. */
-export const PRIVACY_UPDATED = "2026-12-16";
+export const PRIVACY_UPDATED = "2026-12-31";
 
 export const PRIVACY_PATH: Record<PrivacyLang, string> = { th: "/privacy", en: "/en/privacy", zh: "/zh/privacy" };
 
@@ -63,6 +63,7 @@ export const PRIVACY_NOTICES: Record<PrivacyLang, PrivacyNotice> = {
           "แบบฟอร์มติดต่อ: ชื่อหรือชื่อเล่น เบอร์โทรหรือ LINE ID อีเมล (ถ้าให้) ประเภทงาน ข้อความที่คุณเขียน รวมถึงข้อมูลเบราว์เซอร์ (user agent) และหมายเลข IP ที่ใช้ป้องกันสแปม",
           "ผู้ช่วย AI รับเคส: ข้อความที่คุณพิมพ์ในหน้าต่างแชท และสรุปเคสที่ผู้ช่วยสร้างเมื่อคุณขอให้ติดต่อกลับ บทสนทนาดิบไม่ถูกเก็บถาวร",
           "ช่องทางแชทภายนอก: เมื่อคุณทักเราทาง LINE, WhatsApp, WeChat หรือ Facebook ข้อความนั้นอยู่ภายใต้นโยบายของผู้ให้บริการนั้นด้วย",
+          "เมื่ออนุญาตการวัดผลโฆษณา เราแยกเก็บการกดโทรพร้อมเวลา ภาษา รหัสคลิก และข้อมูลแคมเปญเป็นเวลา 30 วัน โดยไม่เก็บเบอร์ผู้โทรหรือเสียงสนทนา",
           "ที่มาของการติดต่อ: พารามิเตอร์แคมเปญ (utm, gclid, fbclid) หน้าที่คุณเข้าชมก่อนติดต่อ และเว็บไซต์ที่อ้างอิงมา เพื่อให้รู้ว่าช่องทางใดได้ผล",
           "ข้อมูลการใช้งานเว็บไซต์: คุกกี้และตัวระบุของ Google Tag Manager / Google Analytics / Google Ads ที่เก็บหน้าที่เข้าชม อุปกรณ์ และเหตุการณ์คลิกติดต่อ โดยไม่ระบุตัวตนคุณโดยตรง",
         ],
@@ -138,6 +139,7 @@ export const PRIVACY_NOTICES: Record<PrivacyLang, PrivacyNotice> = {
           "Contact form: your name or nickname, phone number or LINE ID, email (if given), the type of matter and any message you write, plus your browser user agent and IP address used for spam protection",
           "AI intake assistant: the messages you type in the chat window and the case summary the assistant produces when you ask to be contacted. The raw conversation is not stored permanently",
           "External chat channels: when you message us on LINE, WhatsApp, WeChat or Facebook, those messages are also subject to that provider's policy",
+          "With ad measurement consent, we separately retain phone taps, time, language, click ID and campaign parameters for 30 days. We collect no caller number or audio through this feature.",
           "Attribution: campaign parameters (utm, gclid, fbclid), the page you were on before contacting us and the referring site, so we know which channels work",
           "Website usage: cookies and identifiers set by Google Tag Manager / Google Analytics / Google Ads recording pages viewed, device and contact-click events, without directly identifying you",
         ],
@@ -213,6 +215,7 @@ export const PRIVACY_NOTICES: Record<PrivacyLang, PrivacyNotice> = {
           "联系表单：姓名或昵称、电话或 LINE / 微信 ID、邮箱（如提供）、事项类型及您填写的内容，以及用于防垃圾信息的浏览器 user agent 与 IP 地址",
           "AI 接案助理：您在聊天窗口输入的内容，以及您要求回访时助理生成的案件摘要。原始对话不会永久保存",
           "外部聊天渠道：您通过 LINE、WhatsApp、微信或 Facebook 联系我们时，这些消息同时受该平台隐私政策约束",
+          "同意广告衡量后，我们单独保留点击电话的时间、语言、点击标识和广告参数30天，不记录来电号码或通话内容。",
           "来源信息：推广参数（utm、gclid、fbclid）、联系前浏览的页面及来源网站，用于了解哪些渠道有效",
           "网站使用数据：Google Tag Manager / Google Analytics / Google Ads 设置的 Cookie 与标识符，记录浏览页面、设备和联系点击事件，不直接识别您的身份",
         ],

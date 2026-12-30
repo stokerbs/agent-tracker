@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ATTRIBUTION_LIMITS } from "@/lib/marketing/attribution";
+import { ATTRIBUTION_LIMITS, cleanCampaignValue, validClickId } from "@/lib/marketing/attribution";
 import { channelFor } from "@/lib/marketing/crm";
 
 /**
@@ -41,12 +41,12 @@ export function attributionColumns(a: AttributionInput) {
   const cols = {
     landing_page: path(a?.landing_page),
     referrer: url(a?.referrer),
-    utm_source: v(a?.utm_source),
-    utm_medium: v(a?.utm_medium),
-    utm_campaign: v(a?.utm_campaign),
-    utm_term: v(a?.utm_term),
-    utm_content: v(a?.utm_content),
-    gclid: v(a?.gclid),
+    utm_source: v(cleanCampaignValue(a?.utm_source, ATTRIBUTION_LIMITS.utm_source)),
+    utm_medium: v(cleanCampaignValue(a?.utm_medium, ATTRIBUTION_LIMITS.utm_medium)),
+    utm_campaign: v(cleanCampaignValue(a?.utm_campaign, ATTRIBUTION_LIMITS.utm_campaign)),
+    utm_term: v(cleanCampaignValue(a?.utm_term, ATTRIBUTION_LIMITS.utm_term)),
+    utm_content: v(cleanCampaignValue(a?.utm_content, ATTRIBUTION_LIMITS.utm_content)),
+    gclid: v(validClickId(a?.gclid)),
     fbclid: v(a?.fbclid),
   };
   // Acquisition channel (migration 0128) derived once at insert.

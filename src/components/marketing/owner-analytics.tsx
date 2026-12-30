@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { isMarketingHost } from "@/lib/marketing/host";
 import { marketingLanguageForPath } from "@/lib/marketing/document-language";
+import { isBusinessPhone, recordPhoneIntent } from "@/lib/marketing/phone-click";
 import { channelForHref } from "@/lib/marketing/contact-channel";
 import { MEASUREMENT_CONSENT_EVENT, readMeasurementChoice, setMeasurementPreferenceFailure, syncGoogleConsent } from "@/lib/marketing/measurement-consent";
 import { directAdsState, subscribeDirectAds, syncDirectAds } from "@/lib/marketing/direct-ads";
@@ -18,21 +19,21 @@ const copy = {
     tagStatus: { off: "การวัดผลโฆษณาปิดอยู่", loading: "กำลังโหลดแท็กโฆษณา", loaded: "โหลดแท็กโฆษณาแล้ว", failed: "โหลดแท็กโฆษณาไม่สำเร็จ" },
     ask: "ให้ Detective Pulse ใช้คุกกี้ Google Analytics เพิ่มเติมเพื่อวัดการเข้าชม การกดติดต่อ และการส่งคำขอสำเร็จไหม",
     stats: "เฉพาะสถิติ", ads: "สถิติและวัดผลโฆษณา",
-    scope: "หากเลือกวัดผลโฆษณา Google Ads จะใช้คุกกี้ รหัสคลิก และสัญญาณเมื่อส่งคำขอสำเร็จ สัญญาณนี้ไม่มีชื่อ ข้อมูลติดต่อ หรือข้อความที่กรอก และไม่ใช้เพื่อโฆษณาเฉพาะบุคคล ปฏิเสธแล้วยังส่งฟอร์มได้ เปลี่ยนตัวเลือกได้ที่ท้ายหน้า",
+    scope: "หากเลือกวัดผลโฆษณา Google Ads จะใช้คุกกี้ รหัสคลิก และสัญญาณเมื่อส่งคำขอสำเร็จ เมื่อกดโทร เราเก็บรหัสคลิกและข้อมูลแคมเปญไว้ 30 วัน โดยไม่เก็บเบอร์ผู้โทร สัญญาณนี้ไม่มีชื่อ ข้อมูลติดต่อ หรือข้อความที่กรอก และไม่ใช้เพื่อโฆษณาเฉพาะบุคคล ปฏิเสธแล้วยังส่งฟอร์มได้ เปลี่ยนตัวเลือกได้ที่ท้ายหน้า",
     no: "ปฏิเสธ", settings: "ตั้งค่าการวัดผลเพิ่มเติม", privacy: "ความเป็นส่วนตัว",
   },
   en: {
     tagStatus: { off: "Ad measurement off", loading: "Loading ad tag", loaded: "Ad tag loaded", failed: "Ad tag failed to load" },
     ask: "Allow additional Google Analytics cookies to measure visits, contact clicks and successful requests?",
     stats: "Analytics only", ads: "Analytics and ad measurement",
-    scope: "With ad measurement, Google Ads uses cookies, click IDs and a signal when a request succeeds. This signal contains no name, contact details or message and is not used for personalized ads. You can decline and still submit the form. Change your choice in the footer.",
+    scope: "With ad measurement, Google Ads uses cookies, click IDs and a signal when a request succeeds. For phone taps we keep click IDs and campaign data for 30 days without a caller number. This signal contains no name, contact details or message and is not used for personalized ads. You can decline and still submit the form. Change your choice in the footer.",
     no: "Decline", settings: "Additional analytics settings", privacy: "Privacy",
   },
   "zh-CN": {
     tagStatus: { off: "广告衡量已关闭", loading: "正在加载广告代码", loaded: "广告代码已加载", failed: "广告代码加载失败" },
     ask: "是否允许使用额外的 Google Analytics Cookie 来统计访问、联系点击和成功提交的咨询？",
     stats: "仅统计", ads: "统计及广告效果衡量",
-    scope: "若选择衡量广告效果，Google Ads 将使用 Cookie、点击标识符和提交成功的信号。此信号不含姓名、联系方式或咨询内容，也不用于个性化广告。拒绝后仍可提交表单。您可在页脚更改选择。",
+    scope: "若选择衡量广告效果，Google Ads 将使用 Cookie、点击标识符和提交成功的信号。此点击电话时，我们保留点击标识符和广告活动数据30天，不记录来电号码。信号不含姓名、联系方式或咨询内容，也不用于个性化广告。拒绝后仍可提交表单。您可在页脚更改选择。",
     no: "拒绝", settings: "额外的网站分析设置", privacy: "隐私政策",
   },
 };
@@ -97,6 +98,12 @@ function startMeasurement(choice: Exclude<Choice, "no">) {
   const frameUrl = new URL(ads ? "/dp-insights-ads.html?v=20261228" : "/dp-insights.html?v=20261228", location.origin).href;
   frame.dataset.dpGa4Status = "waiting-for-document";
   let initialized = false;
+  let retryTag: (() => void) | undefined;
+  let importantEvent = false;
+  function flushImportantEvent() {
+    importantEvent = true;
+    retryTag?.();
+  }
   function initializeFrame() {
     if (!frame.isConnected || initialized || readChoice() !== choice) return;
     const target = frame.contentWindow as (Window & { dataLayer?: IArguments[] }) | null;
@@ -150,14 +157,28 @@ function startMeasurement(choice: Exclude<Choice, "no">) {
         observer.observe({ type: "resource", buffered: true });
       } catch { frame.dataset.dpGa4Transport = "timing-unavailable"; }
     }
-    const script = doc.createElement("script");
-    script.async = true;
-    script.referrerPolicy = "no-referrer";
-    script.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
-    frame.dataset.dpGa4Status = "loading-tag";
-    script.onload = () => { if (frame.isConnected) frame.dataset.dpGa4Status = "tag-loaded"; };
-    script.onerror = () => { if (frame.isConnected) frame.dataset.dpGa4Status = "tag-failed"; };
-    doc.head.appendChild(script);
+    // Retry only a failed script load with an already queued conversion.
+    // Never replay an event, page view, form request or acknowledged hit.
+    const install = (retry: boolean) => {
+      retryTag = undefined;
+      if (!frame.isConnected || readChoice() !== choice) return;
+      const script = doc.createElement("script");
+      script.async = true;
+      script.referrerPolicy = "no-referrer";
+      script.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+      frame.dataset.dpGa4Status = "loading-tag";
+      script.onload = () => { if (frame.isConnected) frame.dataset.dpGa4Status = "tag-loaded"; };
+      script.onerror = () => {
+        if (!frame.isConnected || readChoice() !== choice) return;
+        frame.dataset.dpGa4Status = "tag-failed";
+        script.remove();
+        if (retry) return;
+        retryTag = () => install(true);
+        if (importantEvent) retryTag();
+      };
+      doc.head.appendChild(script);
+    };
+    install(false);
   }
   frame.addEventListener("load", initializeFrame);
   frame.src = frameUrl;
@@ -181,12 +202,24 @@ function startMeasurement(choice: Exclude<Choice, "no">) {
     if (readChoice() !== choice || !event.isTrusted || !(event.target instanceof Element)) return;
     const anchor = event.target.closest("a[href]");
     const channel = channelForHref(anchor?.getAttribute("href"));
-    // GA4 derives the three named contact events from this one event.
-    // Do not fire another event from TrackedLink or delay opening an app.
+    // Use the existing imported secondary event directly. Do not also emit
+    // contact_click for phone: a GA4 create-event rule could count it twice.
+    if (channel === "phone") {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
+          !isBusinessPhone(anchor?.getAttribute("href")?.trim() ?? "")) return;
+      if (recordPhoneIntent(marketingLanguageForPath(location.pathname))) {
+        tag("event", "dp_phone_click", { ...page(), channel, transport_type: "beacon" });
+        flushImportantEvent();
+      }
+      return;
+    }
     if (channel) tag("event", "contact_click", { ...page(), channel });
   }
   function confirmed() {
-    if (choice !== "yes" && readChoice() === choice) tag("event", "generate_lead", page());
+    if (choice !== "yes" && readChoice() === choice) {
+      tag("event", "generate_lead", { ...page(), transport_type: "beacon" });
+      flushImportantEvent();
+    }
   }
   document.addEventListener("dp-owner-lead-confirmed", confirmed);
   document.addEventListener("click", click, true);
@@ -265,7 +298,10 @@ export function OwnerAnalytics() {
     return () => { measurement.current = undefined; meter?.stop(); };
   }, [enabled, choice]);
   useEffect(() => {
-    if (choice && choice !== "no") measurement.current?.view();
+    if (choice && choice !== "no") {
+      captureAttribution();
+      measurement.current?.view();
+    }
   }, [choice, enabled, path]);
 
   if (!enabled) return null;

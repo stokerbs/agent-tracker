@@ -73,6 +73,8 @@ export const zhIntakeSchema = z.object({
   utmMedium: optionalText(100),
   utmCampaign: optionalText(150),
   utmTerm: optionalText(150),
+  utmContent: optionalText(150),
+  gclid: optionalText(200),
   // Honeypot — bots fill it; humans never see it.
   website: z.string().max(200).optional(),
 }).superRefine((data, ctx) => {
@@ -110,6 +112,8 @@ export function intakeFromFormData(fd: FormData): Record<string, unknown> {
     utmMedium: s("utmMedium"),
     utmCampaign: s("utmCampaign"),
     utmTerm: s("utmTerm"),
+    utmContent: s("utmContent"),
+    gclid: s("gclid"),
     website: s("website"),
   };
 }

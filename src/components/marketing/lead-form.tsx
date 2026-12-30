@@ -107,7 +107,7 @@ export function LeadForm({ lang = "th", defaultCaseType, chineseIntake = false, 
         intake.set("consent", "true"); intake.set("website", website);
         const attr = getAttribution();
         if (attr) {
-          for (const [key, value] of Object.entries({ landingPage: attr.landing_page, referrer: attr.referrer, utmSource: attr.utm_source, utmMedium: attr.utm_medium, utmCampaign: attr.utm_campaign, utmTerm: attr.utm_term })) {
+          for (const [key, value] of Object.entries({ landingPage: attr.landing_page, referrer: attr.referrer, utmSource: attr.utm_source, utmMedium: attr.utm_medium, utmCampaign: attr.utm_campaign, utmTerm: attr.utm_term, utmContent: attr.utm_content, gclid: attr.gclid })) {
             if (value) intake.set(key, value);
           }
         }
